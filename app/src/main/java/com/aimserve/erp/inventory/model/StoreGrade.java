@@ -11,6 +11,8 @@ public class StoreGrade {
     private Timestamp revised;
     private Timestamp purged;
 
+    public StoreGrade(){};
+
     public StoreGrade(Integer id, String reference, String name, Integer active, Timestamp made, Timestamp revised, Timestamp purged) {
         this.id = id;
         this.reference = reference;
