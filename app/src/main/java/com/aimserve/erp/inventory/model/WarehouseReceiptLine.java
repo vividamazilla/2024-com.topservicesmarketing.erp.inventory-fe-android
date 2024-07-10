@@ -5,7 +5,7 @@ public class WarehouseReceiptLine {
     private Integer id;
     private String reference;
     private Integer receipt;
-    private Product product;
+    private WarehouseProduct product;
     private String product_Name;
     private WarehouseLocator locator;
     private Integer quantityExpected;
@@ -23,7 +23,7 @@ public class WarehouseReceiptLine {
     public WarehouseReceiptLine(Integer id,
                                 String reference,
                                 Integer receipt,
-                                Product product,
+                                WarehouseProduct product,
                                 String product_Name,
                                 WarehouseLocator locator,
                                 Integer quantityExpected,
@@ -76,11 +76,11 @@ public class WarehouseReceiptLine {
         this.receipt = receipt;
     }
 
-    public Product getProduct() {
+    public WarehouseProduct getProduct() {
         return product;
     }
 
-    public void setProduct(Product product) {
+    public void setProduct(WarehouseProduct product) {
         this.product = product;
     }
 
@@ -170,5 +170,26 @@ public class WarehouseReceiptLine {
 
     public void setPurged(Long purged) {
         this.purged = purged;
+    }
+
+    @Override
+    public String toString() {
+        return "{"
+                + "\"id\": " + id + ", "
+                + "\"reference\": \"" + reference + "\", "
+                + "\"receipt\": " + receipt + ", "
+                + "\"product\": " + (product != null ? product.toString() : "null") + ", "
+                + "\"product_Name\": \"" + product_Name + "\", "
+                + "\"locator\": " + (locator != null ? locator.toString() : "null") + ", "
+                + "\"quantityExpected\": " + quantityExpected + ", "
+                + "\"quantityScanned\": " + quantityScanned + ", "
+                + "\"lineNumber\": " + lineNumber + ", "
+                + "\"purchaseOrderLine\": " + purchaseOrderLine + ", "
+                + "\"altText\": \"" + altText + "\", "
+                + "\"active\": " + active + ", "
+                + "\"made\": " + made + ", "
+                + "\"revised\": " + revised + ", "
+                + "\"purged\": " + purged
+                + "}";
     }
 }

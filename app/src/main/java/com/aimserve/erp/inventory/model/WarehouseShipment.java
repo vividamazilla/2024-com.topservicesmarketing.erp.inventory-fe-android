@@ -1,7 +1,9 @@
 package com.aimserve.erp.inventory.model;
 
 import java.sql.Date;
+import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class WarehouseShipment {
     private Integer id;
@@ -172,5 +174,27 @@ public class WarehouseShipment {
 
     public void setPurged(Long purged) {
         this.purged = purged;
+    }
+
+    @Override
+    public String toString() {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"); // ISO 8601 format
+        return "{"
+                + "\"id\": " + id + ", "
+                + "\"reference\": \"" + reference + "\", "
+                + "\"documentNumber\": \"" + documentNumber + "\", "
+                + "\"shipmentDate\": \"" + (shipmentDate != null ? sdf.format(shipmentDate) : null) + "\", "
+                + "\"lineCount\": " + lineCount + ", "
+                + "\"store\": " + (store != null ? store.toString() : "null") + ", "
+                + "\"store_Name\": \"" + store_Name + "\", "
+                + "\"complete\": " + complete + ", "
+                + "\"altText\": \"" + altText + "\", "
+                + "\"lines\": " + (lines != null ? "[" + lines.stream().map(Object::toString).collect(Collectors.joining(", ")) + "]" : "null") + ", "
+                + "\"user\": " + user + ", "
+                + "\"active\": " + active + ", "
+                + "\"made\": " + made + ", "
+                + "\"revised\": " + revised + ", "
+                + "\"purged\": " + purged
+                + "}";
     }
 }

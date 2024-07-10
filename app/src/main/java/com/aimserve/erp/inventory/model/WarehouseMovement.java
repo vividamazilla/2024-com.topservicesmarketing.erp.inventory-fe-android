@@ -1,7 +1,9 @@
 package com.aimserve.erp.inventory.model;
 
 import java.sql.Date;
+import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class WarehouseMovement {
     private Integer id;
@@ -172,5 +174,34 @@ public class WarehouseMovement {
 
     public void setPurged(Long purged) {
         this.purged = purged;
+    }
+
+    @Override
+    public String toString() {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ"); // ISO 8601 format
+        return "{"
+                + "\"id\": " + id + ", "
+                + "\"reference\": \"" + reference + "\", "
+                + "\"documentNumber\": \"" + documentNumber + "\", "
+                + "\"movementDate\": \"" + (movementDate != null ? sdf.format(movementDate) : null) + "\", "
+                + "\"lineCount\": " + lineCount + ", "
+                + "\"complete\": " + complete + ", "
+                + "\"altText\": \"" + altText + "\", "
+                + "\"user\": " + user + ", "
+                + "\"lines\": " + toJsonArray(lines) + ", "
+                + "\"outLines\": " + toJsonArray(outLines) + ", "
+                + "\"inLines\": " + toJsonArray(inLines) + ", "
+                + "\"active\": " + active + ", "
+                + "\"made\": " + (made != null ? made : "null") + ", "
+                + "\"revised\": " + (revised != null ? revised : "null") + ", "
+                + "\"purged\": " + (purged != null ? purged : "null")
+                + "}";
+    }
+
+    private String toJsonArray(List<WarehouseMovementLine> list) {
+        if (list == null) return "null";
+        return "[" + list.stream()
+                .map(Object::toString)
+                .collect(Collectors.joining(", ")) + "]";
     }
 }

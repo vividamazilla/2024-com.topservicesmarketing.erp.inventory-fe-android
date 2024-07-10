@@ -1,5 +1,7 @@
 package com.aimserve.erp.inventory.lib;
 
+import android.content.Context;
+
 import com.loopj.android.http.AsyncHttpClient;
 
 public interface APIManagerBaseInterface {
@@ -15,4 +17,6 @@ public interface APIManagerBaseInterface {
     public boolean getDebug();
 
     public void setDebug(boolean debug);
+
+    public Context getContext();
 }

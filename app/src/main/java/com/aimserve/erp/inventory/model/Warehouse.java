@@ -107,4 +107,19 @@ public class Warehouse {
     public void setPurged(Long purged) {
         this.purged = purged;
     }
+
+    @Override
+    public String toString() {
+        return "{"
+                + "\"id\": " + id + ", "
+                + "\"reference\": \"" + reference + "\", "
+                + "\"number\": \"" + number + "\", "
+                + "\"name\": \"" + name + "\", "
+                + "\"altText\": \"" + altText + "\", "
+                + "\"active\": " + active + ", "
+                + "\"made\": " + made + ", "
+                + "\"revised\": " + revised + ", "
+                + "\"purged\": " + purged
+                + "}";
+    }
 }

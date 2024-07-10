@@ -1,5 +1,8 @@
 package com.aimserve.erp.inventory.model;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
 public class WarehouseMovementLine {
 
     private Integer id;
@@ -192,5 +195,29 @@ public class WarehouseMovementLine {
 
     public void setPurged(Long purged) {
         this.purged = purged;
+    }
+
+    @Override
+    public String toString() {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ"); // ISO 8601 format
+        return "{"
+                + "\"id\": " + id + ", "
+                + "\"reference\": \"" + reference + "\", "
+                + "\"movement\": " + movement + ", "
+                + "\"product\": " + (product != null ? product.toString() : "null") + ", "
+                + "\"product_Name\": \"" + product_Name + "\", "
+                + "\"quantityIn\": " + quantityIn + ", "
+                + "\"quantityOut\": " + quantityOut + ", "
+                + "\"quantity\": " + quantity + ", "
+                + "\"locator\": " + (locator != null ? locator.toString() : "null") + ", "
+                + "\"locator_Name\": \"" + locator_Name + "\", "
+                + "\"locatorTo\": " + (locatorTo != null ? locatorTo.toString() : "null") + ", "
+                + "\"locatorTo_Name\": \"" + locatorTo_Name + "\", "
+                + "\"altText\": \"" + altText + "\", "
+                + "\"active\": " + active + ", "
+                + "\"made\": " + (made != null ? "\"" + sdf.format(new Date(made)) + "\"" : "null") + ", "
+                + "\"revised\": " + (revised != null ? "\"" + sdf.format(new Date(revised)) + "\"" : "null") + ", "
+                + "\"purged\": " + (purged != null ? purged : "null")
+                + "}";
     }
 }

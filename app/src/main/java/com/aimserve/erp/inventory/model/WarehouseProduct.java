@@ -306,4 +306,36 @@ public class WarehouseProduct {
     public void setPurged(Long purged) {
         this.purged = purged;
     }
+
+    @Override
+    public String toString() {
+        return "{"
+                + "\"id\": " + id + ", "
+                + "\"reference\": \"" + reference + "\", "
+                + "\"name\": \"" + name + "\", "
+                + "\"information\": \"" + (information != null ? information : "") + "\", "
+                + "\"photo\": \"" + (photo != null ? photo : "") + "\", "
+                + "\"productType\": " + (productType != null ? productType.toString() : "null") + ", "
+                + "\"client\": " + client + ", "
+                + "\"clientAgent\": " + clientAgent + ", "
+                + "\"barCode\": \"" + barCode + "\", "
+                + "\"sku\": \"" + (sku != null ? sku : "") + "\", "
+                + "\"price\": " + price + ", "
+                + "\"weight\": " + weight + ", "
+                + "\"weightClass\": \"" + (weightClass != null ? weightClass.name() : "") + "\", "
+                + "\"volumn\": " + volumn + ", "
+                + "\"volumnClass\": \"" + (volumnClass != null ? volumnClass.name() : "") + "\", "
+                + "\"stockQuantity\": " + stockQuantity + ", "
+                + "\"stockStatus\": \"" + (stockStatus != null ? stockStatus.name() : "") + "\", "
+                + "\"analyticsClick\": " + analyticsClick + ", "
+                + "\"analyticsDetails\": " + analyticsDetails + ", "
+                + "\"analyticsPurchaseAdd\": " + analyticsPurchaseAdd + ", "
+                + "\"analyticsPurchaseRemove\": " + analyticsPurchaseRemove + ", "
+                + "\"readonly\": " + readonly + ", "
+                + "\"active\": " + active + ", "
+                + "\"made\": " + made + ", "
+                + "\"revised\": " + revised + ", "
+                + "\"purged\": " + purged
+                + "}";
+    }
 }

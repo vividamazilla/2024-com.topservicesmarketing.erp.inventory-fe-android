@@ -13,6 +13,8 @@ public class WarehouseLocator {
     private Long revised;
     private Long purged;
 
+    public WarehouseLocator(){};
+
     public WarehouseLocator(Integer id,
                             String reference,
                             String number,
@@ -113,5 +115,21 @@ public class WarehouseLocator {
 
     public void setPurged(Long purged) {
         this.purged = purged;
+    }
+
+    @Override
+    public String toString() {
+        return "{"
+                + "\"id\": " + id + ", "
+                + "\"reference\": \"" + reference + "\", "
+                + "\"number\": \"" + number + "\", "
+                + "\"name\": \"" + name + "\", "
+                + "\"warehouse\": " + (warehouse != null ? warehouse.toString() : "null") + ", "
+                + "\"altText\": \"" + altText + "\", "
+                + "\"active\": " + active + ", "
+                + "\"made\": " + made + ", "
+                + "\"revised\": " + revised + ", "
+                + "\"purged\": " + purged
+                + "}";
     }
 }

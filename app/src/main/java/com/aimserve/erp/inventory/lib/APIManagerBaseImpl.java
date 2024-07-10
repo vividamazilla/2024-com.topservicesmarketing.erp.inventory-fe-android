@@ -16,7 +16,7 @@ public class APIManagerBaseImpl implements APIManagerBaseInterface{
     private String userAccessToken;
     private AsyncHttpClient client;
     private final String LOG_TAG = "APIManagerBaseImpl";
-    private boolean LOG_DEBUG = false;
+    private boolean LOG_DEBUG = true;
 
     public APIManagerBaseImpl(Context context, String baseURL) {
         this.context = context;
@@ -89,6 +89,8 @@ public class APIManagerBaseImpl implements APIManagerBaseInterface{
     public void setDebug(boolean debug) {
         this.LOG_DEBUG = debug;
     }
+
+    public Context getContext() {return context;}
 
 
     void debug(int statusCode, Header[] headers, String responseString) {

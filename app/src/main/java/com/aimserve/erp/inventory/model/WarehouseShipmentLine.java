@@ -170,4 +170,25 @@ public class WarehouseShipmentLine {
     public void setPurged(Long purged) {
         this.purged = purged;
     }
+
+    @Override
+    public String toString() {
+        return "{"
+                + "\"id\": " + id + ", "
+                + "\"reference\": \"" + reference + "\", "
+                + "\"shipment\": " + shipment + ", "
+                + "\"product\": " + (product != null ? product.toString() : "null") + ", "
+                + "\"product_Name\": \"" + product_Name + "\", "
+                + "\"locator\": " + (locator != null ? locator.toString() : "null") + ", "
+                + "\"quantityExcepted\": " + quantityExcepted + ", "
+                + "\"quantityScanned\": " + quantityScanned + ", "
+                + "\"lineNumber\": " + lineNumber + ", "
+                + "\"salesOrderLine\": " + salesOrderLine + ", "
+                + "\"altText\": \"" + altText + "\", "
+                + "\"active\": " + active + ", "
+                + "\"made\": " + made + ", "
+                + "\"revised\": " + revised + ", "
+                + "\"purged\": " + purged
+                + "}";
+    }
 }

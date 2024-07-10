@@ -3,7 +3,7 @@ package com.aimserve.erp.inventory.constants;
 public class AppConstants {
 
     public static final boolean APP_DEBUG = false;
-    public static final String APP_SERVER_URL = "http://202.155.229.28:8143/admin";
+    public static final String APP_SERVER_URL = "https://tsm-dev.vividamazilla.com/995f08d1-b91c-4eb2-8d34-517c828ae9b1";
     public static final String APP_SHAREDPREF_SERVER_URL = "APP_SHAREDPREF_SERVER_URL";
     public static final String APP_SHAREDPREF = "APP_SHAREDPREF";
     public static final String APP_SHAREDPREF_USERID = "APP_SHAREDPREF_USERID";
