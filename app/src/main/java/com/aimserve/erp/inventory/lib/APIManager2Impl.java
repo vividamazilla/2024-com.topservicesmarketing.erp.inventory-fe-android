@@ -58,11 +58,16 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     // POST /oauth/token (Password)
     public void postLogin(String username, String password, APIManager2Interface.PostLoginLsn lsn) {
         String URL = "/oauth/token";
-        getClient().addHeader("Authorization", "MjExNjRmYmUtYzIxOC00Y2UwLTkwYjQtNWJhZmE4MzRmNDdlOjZjYmJmNWExLTdmNjktNDFmZi05NTgzLTUzNDk5M2FhOGQ1Yw==");
+        getClient().setBasicAuth(username, password);
+        getClient().addHeader("Authorization", "Basic MjYxMTJhZGItZGU2Yy00OTQ5LTk5YTItYWJhMGIzY2RhMDQwOjRlZGZlMGRkLWY4NmQtNGUzMi1hMmM3LTViMWU2ZDQ3NTQ3Zg==");
+//        String base64EncodedCredentials = "Basic " + Base64.encodeToString(
+//                (username + ":" + password).getBytes(),
+//                Base64.NO_WRAP);
+//        getClient().addHeader("Authorization", base64EncodedCredentials);
         RequestParams requestParams = new RequestParams();
         requestParams.add("grant_type", "password");
-        requestParams.add("username", username); // 9341749
-        requestParams.add("password", password); // 123456
+        requestParams.add("username", username);
+        requestParams.add("password", password);
         getClient().post(this.getBaseURL()+URL, requestParams, new TextHttpResponseHandler() {
             @Override
             public void onStart() {
@@ -80,8 +85,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
                     }
                     // To be added: use a dto to hold the JSON string returned
                     UserTokenDto token = mapper.readValue(responseString, UserTokenDto.class);
-//                    setUserId(token.getUserid());
-                    setUserAccessToken(token.getAccessToken());
+                    setUserAccessToken(token.getAccess_token());
                     Log.d("Tree", "postLogin success");
                     lsn.onSuccess(token);
                 } catch (IOException e) {

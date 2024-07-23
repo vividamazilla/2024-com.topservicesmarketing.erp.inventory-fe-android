@@ -100,14 +100,14 @@
         </LinearLayout>
 
 <!--        Skip the Login for testing the project -->
-        <Button
-            android:id="@+id/buttonSkipLogin"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Skip Login"
-            android:layout_below="@id/buttonLogin"
-            android:layout_marginTop="16dp"
-            android:layout_centerHorizontal="true"/>
+<!--        <Button-->
+<!--            android:id="@+id/buttonSkipLogin"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:text="Skip Login"-->
+<!--            android:layout_below="@id/buttonLogin"-->
+<!--            android:layout_marginTop="16dp"-->
+<!--            android:layout_centerHorizontal="true"/>-->
 
     </LinearLayout>
 

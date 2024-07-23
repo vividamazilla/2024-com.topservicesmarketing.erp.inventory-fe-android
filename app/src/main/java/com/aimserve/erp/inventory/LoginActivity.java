@@ -78,10 +78,10 @@ public class LoginActivity extends AppCompatActivity {
                         SharedPreferences sharedPreferences = getSharedPreferences(AppConstants.APP_SHAREDPREF, MODE_PRIVATE);
                         SharedPreferences.Editor edit = sharedPreferences.edit();
 
-                        edit.putString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, token.getAccessToken());
-                        edit.putString(AppConstants.APP_SHAREDPREF_TOKEN_TYPE, token.getTokenType());
-                        edit.putString(AppConstants.APP_SHAREDPREF_REFRESH_TOKEN, token.getRefreshToken());
-                        edit.putInt(AppConstants.APP_SHAREDPREF_EXPIRES_IN, token.getExpiresIn());
+                        edit.putString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, token.getAccess_token());
+                        edit.putString(AppConstants.APP_SHAREDPREF_TOKEN_TYPE, token.getToken_type());
+                        edit.putString(AppConstants.APP_SHAREDPREF_REFRESH_TOKEN, token.getRefresh_token());
+                        edit.putInt(AppConstants.APP_SHAREDPREF_EXPIRES_IN, token.getExpires_in());
                         edit.putString(AppConstants.APP_SHAREDPREF_SCOPE, token.getScope());
                         edit.commit();
 
@@ -108,22 +108,22 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         // Add skip login button functionality
-        Button skipLogin = findViewById(R.id.buttonSkipLogin);
-        skipLogin.setOnClickListener(view -> {
-            SharedPreferences.Editor edit = sharedPreferences.edit();
-            edit.putString(AppConstants.APP_SHAREDPREF_SERVER_URL, "https://tsm-dev.vividamazilla.com/995f08d1-b91c-4eb2-8d34-517c828ae9b1");
-            edit.putString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, "b852ff8e-1def-4923-b811-3def0545ec4d");
-            edit.putString(AppConstants.APP_SHAREDPREF_TOKEN_TYPE, "bearer");
-            edit.putString(AppConstants.APP_SHAREDPREF_REFRESH_TOKEN, "9cca0df1-e2e5-425a-ad1d-e2d87c711576");
-            edit.putInt(AppConstants.APP_SHAREDPREF_EXPIRES_IN, 5183999);
-            edit.putString(AppConstants.APP_SHAREDPREF_SCOPE, "LOCKIS");
-            edit.apply();
-            System.out.println("Access token has been updated: " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
-
-
-            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-            startActivity(intent);
-            finish();
-        });
+//        Button skipLogin = findViewById(R.id.buttonSkipLogin);
+//        skipLogin.setOnClickListener(view -> {
+//            SharedPreferences.Editor edit = sharedPreferences.edit();
+//            edit.putString(AppConstants.APP_SHAREDPREF_SERVER_URL, "https://tsm-dev.vividamazilla.com/995f08d1-b91c-4eb2-8d34-517c828ae9b1");
+//            edit.putString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, "b852ff8e-1def-4923-b811-3def0545ec4d");
+//            edit.putString(AppConstants.APP_SHAREDPREF_TOKEN_TYPE, "bearer");
+//            edit.putString(AppConstants.APP_SHAREDPREF_REFRESH_TOKEN, "9cca0df1-e2e5-425a-ad1d-e2d87c711576");
+//            edit.putInt(AppConstants.APP_SHAREDPREF_EXPIRES_IN, 5183999);
+//            edit.putString(AppConstants.APP_SHAREDPREF_SCOPE, "LOCKIS");
+//            edit.apply();
+//            System.out.println("Access token has been updated: " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
+//
+//
+//            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+//            startActivity(intent);
+//            finish();
+//        });
     }
 }
