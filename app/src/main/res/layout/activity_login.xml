@@ -40,7 +40,7 @@
             android:ems="10"
             android:inputType="textPersonName"
             android:minHeight="48dp"
-            android:text="Yan" />
+            android:text="tai" />
 
         <TextView
             android:id="@+id/textView4"
@@ -57,7 +57,7 @@
             android:ems="10"
             android:inputType="textPassword"
             android:minHeight="48dp"
-            android:text="Yan" />
+            android:text="123456" />
 
         <TextView
             android:id="@+id/textView5"
@@ -98,6 +98,16 @@
                 android:layout_weight="1"
                 android:text="重設" />
         </LinearLayout>
+
+<!--        Skip the Login for testing the project -->
+        <Button
+            android:id="@+id/buttonSkipLogin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Skip Login"
+            android:layout_below="@id/buttonLogin"
+            android:layout_marginTop="16dp"
+            android:layout_centerHorizontal="true"/>
 
     </LinearLayout>
 

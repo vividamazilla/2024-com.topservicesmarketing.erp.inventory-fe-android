@@ -33,9 +33,13 @@ import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.adapter.ReceiptRecyclerAdapter;
 import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentReceiptBinding;
+import com.aimserve.erp.inventory.lib.APIManager2Impl;
+import com.aimserve.erp.inventory.lib.APIManager2Interface;
 import com.aimserve.erp.inventory.lib.APIManagerImpl;
 import com.aimserve.erp.inventory.lib.APIManagerInterface;
 import com.aimserve.erp.inventory.model.Receipt;
+import com.aimserve.erp.inventory.model.WarehouseProduct;
+import com.aimserve.erp.inventory.model.WarehouseReceipt;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,10 +49,11 @@ public class ReceiptFragment extends Fragment {
     private FragmentReceiptBinding binding;
     private ReceiptRecyclerAdapter mAdapter;
     private RecyclerView recyclerView;
-    private List<Receipt> mReceipts;
+    private List<WarehouseReceipt> mReceipts;
     private String scannedTxt;
     private Button buttonScan, buttonFilter, actionFilter, actionClearFilter;
-    private static EditText filterDocId, filterVendor, filterStartDate, filterEndDate;
+//    private static EditText filterDocId, filterVendor, filterStartDate, filterEndDate;
+    private static EditText filterDocumentNumber, filterClientName, filterDateFrom, filterDateTo;
     private AlertDialog mDialog;
     private boolean supressEdit = false;
 
@@ -75,10 +80,10 @@ public class ReceiptFragment extends Fragment {
                 }
                 if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
                     scannedTxt = et.getText().toString();
-                    for (Receipt receipt: mReceipts) {
-                        if (receipt.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                    for (WarehouseReceipt receipt: mReceipts) {
+                        if (receipt.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                             FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new ReceiptDetailFragment(receipt.getReceiptid()), "ReceiptDetailFragment");
+                            transaction.add(R.id.nav_host_fragment, new ReceiptDetailFragment(receipt), "ReceiptDetailFragment");
                             transaction.addToBackStack("ReceiptDetailFragment");
                             transaction.commit();
                             return true;
@@ -97,10 +102,10 @@ public class ReceiptFragment extends Fragment {
                 public void afterTextChanged(Editable editable) {
                     if (supressEdit) return;
                     scannedTxt = et.getText().toString().replaceAll("\r", "").replaceAll("\n", "");
-                    for (Receipt receipt: mReceipts) {
-                        if (receipt.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                    for (WarehouseReceipt receipt: mReceipts) {
+                        if (receipt.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                             FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new ReceiptDetailFragment(receipt.getReceiptid()), "ReceiptDetailFragment");
+                            transaction.add(R.id.nav_host_fragment, new ReceiptDetailFragment(receipt), "ReceiptDetailFragment");
                             transaction.addToBackStack("ReceiptDetailFragment");
                             transaction.commit();
                             mDialog.dismiss();
@@ -111,10 +116,10 @@ public class ReceiptFragment extends Fragment {
             });
             ad.setNegativeButton("確認", (dialog, whichButton) -> {
                 scannedTxt = et.getText().toString();
-                for (Receipt receipt: mReceipts) {
-                    if (receipt.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                for (WarehouseReceipt receipt: mReceipts) {
+                    if (receipt.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                         FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                        transaction.add(R.id.nav_host_fragment, new ReceiptDetailFragment(receipt.getReceiptid()), "ReceiptDetailFragment");
+                        transaction.add(R.id.nav_host_fragment, new ReceiptDetailFragment(receipt), "ReceiptDetailFragment");
                         transaction.addToBackStack("ReceiptDetailFragment");
                         transaction.commit();
                         return;
@@ -134,27 +139,27 @@ public class ReceiptFragment extends Fragment {
         actionFilter.setOnClickListener(view -> {
             InputMethodManager imm = (InputMethodManager)getActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-            getDateset();
+            getDataset();
         });
-        filterDocId = binding.filterDocId;
-        filterVendor = binding.filterVendor;
-        filterStartDate = binding.filterStartDate;
-        filterStartDate.setOnClickListener(view -> {
+        filterDocumentNumber = binding.filterDocId;
+        filterClientName = binding.filterVendor;
+        filterDateFrom = binding.filterStartDate;
+        filterDateFrom.setOnClickListener(view -> {
             DialogFragment newFragment = new DatePickerFragment();
             newFragment.show(getActivity().getSupportFragmentManager(), "datePicker");
         });
-        filterEndDate = binding.filterEndDate;
-        filterEndDate.setOnClickListener(view -> {
+        filterDateTo = binding.filterEndDate;
+        filterDateTo.setOnClickListener(view -> {
             DialogFragment newFragment = new DateToPickerFragment();
             newFragment.show(getActivity().getSupportFragmentManager(), "dateToPicker");
         });
         actionClearFilter = binding.actionClearFilter;
         actionClearFilter.setOnClickListener(view -> {
-            filterDocId.getText().clear();
-            filterVendor.getText().clear();
-            filterStartDate.getText().clear();
-            filterEndDate.getText().clear();
-            getDateset();
+            filterDocumentNumber.getText().clear();
+            filterClientName.getText().clear();
+            filterDateFrom.getText().clear();
+            filterDateTo.getText().clear();
+            getDataset();
         });
 
         recyclerView.addItemDecoration(new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL));
@@ -165,7 +170,7 @@ public class ReceiptFragment extends Fragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         recyclerView.scrollToPosition(scrollPosition);
         initDataset();
-        getDateset();
+        getDataset();
         mAdapter = new ReceiptRecyclerAdapter(getActivity(), mReceipts);
 
         recyclerView.setAdapter(mAdapter);
@@ -178,19 +183,19 @@ public class ReceiptFragment extends Fragment {
         mReceipts = new ArrayList<>();
     }
 
-    public void getDateset() {
-        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
-        String filterDocIdStr = filterDocId.getText().toString().trim();
-        String filterVendorStr = filterVendor.getText().toString().trim();
-        String filterStartDateStr = filterStartDate.getText().toString().trim();
-        String filterEndDateStr = filterEndDate.getText().toString().trim();
-        api.getReceipts(filterDocIdStr, filterVendorStr, filterStartDateStr,filterEndDateStr, new APIManagerInterface.GetReceiptsLsn() {
+    public void getDataset() {
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+        String filterDocumentNumberStr = filterDocumentNumber.getText().toString().trim();
+        String filterClientNameStr = filterClientName.getText().toString().trim();
+        String filterDateFromStr = filterDateFrom.getText().toString().trim();
+        String filterDateToStr = filterDateFrom.getText().toString().trim();
+        api.postReceipts(filterDateFromStr, filterDateToStr, "1", filterClientNameStr, "0", filterDocumentNumberStr, new APIManager2Interface.PostReceiptsLsn() {
             @Override
             public void onStart() {
                 ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
             }
             @Override
-            public void onSuccess(List<Receipt> receipts) {
+            public void onSuccess(List<WarehouseReceipt> receipts) {
                 ((MainActivity)getActivity()).toggleProgress(View.GONE);
                 mReceipts.clear();
                 mReceipts.addAll(receipts);
@@ -217,7 +222,7 @@ public class ReceiptFragment extends Fragment {
         }
 
         public void onDateSet(DatePicker view, int year, int month, int day) {
-            filterStartDate.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
+            filterDateFrom.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
         }
     }
 
@@ -233,7 +238,7 @@ public class ReceiptFragment extends Fragment {
         }
 
         public void onDateSet(DatePicker view, int year, int month, int day) {
-            filterEndDate.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
+            filterDateTo.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
         }
     }
 

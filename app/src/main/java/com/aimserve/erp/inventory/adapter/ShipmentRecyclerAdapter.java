@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.model.Shipment;
+import com.aimserve.erp.inventory.model.WarehouseShipment;
 import com.aimserve.erp.inventory.ui.ShipmentDetailFragment;
 
 import java.util.List;
@@ -25,7 +26,7 @@ import java.util.List;
 public class ShipmentRecyclerAdapter extends InputTrackingRecyclerViewAdapter<ShipmentRecyclerAdapter.ViewHolder> {
     private static final String TAG = "ShipmentRecyclerAdapter";
     private Context mContext;
-    private List<Shipment> mShipments;
+    private List<WarehouseShipment> mShipments;
     private static int row_index = -1;
 
     public class ViewHolder extends RecyclerView.ViewHolder {
@@ -40,7 +41,7 @@ public class ShipmentRecyclerAdapter extends InputTrackingRecyclerViewAdapter<Sh
                     row_index = getAbsoluteAdapterPosition();
                     ShipmentRecyclerAdapter.this.notifyDataSetChanged();
                     FragmentTransaction transaction = ((FragmentActivity)mContext).getSupportFragmentManager().beginTransaction();
-                    transaction.add(R.id.nav_host_fragment, new ShipmentDetailFragment(mShipments.get(row_index).getShipmentid()), "ShipmentDetailFragment");
+                    transaction.add(R.id.nav_host_fragment, new ShipmentDetailFragment(mShipments.get(row_index)), "ShipmentDetailFragment");
                     transaction.addToBackStack("ShipmentDetailFragment");
                     transaction.commit();
                 }
@@ -53,7 +54,7 @@ public class ShipmentRecyclerAdapter extends InputTrackingRecyclerViewAdapter<Sh
                             row_index = getAbsoluteAdapterPosition();
                             ShipmentRecyclerAdapter.this.notifyDataSetChanged();
                             FragmentTransaction transaction = ((FragmentActivity)mContext).getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new ShipmentDetailFragment(mShipments.get(row_index).getShipmentid()), "ShipmentDetailFragment");
+                            transaction.add(R.id.nav_host_fragment, new ShipmentDetailFragment(mShipments.get(row_index)), "ShipmentDetailFragment");
                             transaction.addToBackStack("ShipmentDetailFragment");
                             transaction.commit();
                             return true;
@@ -100,7 +101,7 @@ public class ShipmentRecyclerAdapter extends InputTrackingRecyclerViewAdapter<Sh
         }
     }
 
-    public ShipmentRecyclerAdapter(Context context, List<Shipment> shipments) {
+    public ShipmentRecyclerAdapter(Context context, List<WarehouseShipment> shipments) {
         super(context);
         mContext = context;
         mShipments = shipments;
@@ -122,10 +123,10 @@ public class ShipmentRecyclerAdapter extends InputTrackingRecyclerViewAdapter<Sh
             viewHolder.itemView.setBackgroundDrawable(selectedDrawable);
         }
         viewHolder.itemView.setSelected(isSelected);
-        viewHolder.getTextViewDocId().setText(mShipments.get(position).getDocumentno());
-        viewHolder.getTextViewProvider().setText("客戶: " + mShipments.get(position).getCustomername());
-        viewHolder.getTextViewQty().setText("件數: " + mShipments.get(position).getLinecount().toString());
-        viewHolder.getTextViewDate().setText("出貨日期: " + mShipments.get(position).getShipmentdate());
+        viewHolder.getTextViewDocId().setText(mShipments.get(position).getDocumentNumber());
+        viewHolder.getTextViewProvider().setText("客戶: " + mShipments.get(position).getStore_Name());
+        viewHolder.getTextViewQty().setText("件數: " + mShipments.get(position).getLineCount().toString());
+        viewHolder.getTextViewDate().setText("出貨日期: " + mShipments.get(position).getShipmentDate());
 //        viewHolder.getRecyclerListItemFrameLayout().setBackgroundColor(row_index == position ? Color.parseColor("#dddddd") : Color.parseColor("#ffffff"));
     }
 

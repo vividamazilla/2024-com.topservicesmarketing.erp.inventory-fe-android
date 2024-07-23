@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.model.StockTake;
+import com.aimserve.erp.inventory.model.WarehouseStockTake;
 import com.aimserve.erp.inventory.ui.ReceiptDetailFragment;
 import com.aimserve.erp.inventory.ui.StockTakeDetailFragment;
 
@@ -27,7 +28,7 @@ import java.util.List;
 public class StockTakeRecyclerAdapter extends InputTrackingRecyclerViewAdapter<StockTakeRecyclerAdapter.ViewHolder> {
     private static final String TAG = "StockTakeRecyclerAdapter";
     private Context mContext;
-    private List<StockTake> mStockTakes;
+    private List<WarehouseStockTake> mStockTakes;
     private static int row_index = -1;
 
     public class ViewHolder extends RecyclerView.ViewHolder {
@@ -40,7 +41,7 @@ public class StockTakeRecyclerAdapter extends InputTrackingRecyclerViewAdapter<S
                 row_index = getAbsoluteAdapterPosition();
                 StockTakeRecyclerAdapter.this.notifyDataSetChanged();
                 FragmentTransaction transaction = ((FragmentActivity)mContext).getSupportFragmentManager().beginTransaction();
-                transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(mStockTakes.get(row_index).getStocktakeid()), "StockTakeDetailFragment");
+                transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(mStockTakes.get(row_index)), "StockTakeDetailFragment");
                 transaction.addToBackStack("StockTakeDetailFragment");
                 transaction.commit();
             });
@@ -52,7 +53,7 @@ public class StockTakeRecyclerAdapter extends InputTrackingRecyclerViewAdapter<S
                             row_index = getAbsoluteAdapterPosition();
                             StockTakeRecyclerAdapter.this.notifyDataSetChanged();
                             FragmentTransaction transaction = ((FragmentActivity)mContext).getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(mStockTakes.get(row_index).getStocktakeid()), "StockTakeDetailFragment");
+                            transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(mStockTakes.get(row_index)), "StockTakeDetailFragment");
                             transaction.addToBackStack("StockTakeDetailFragment");
                             transaction.commit();
                             return true;
@@ -99,7 +100,7 @@ public class StockTakeRecyclerAdapter extends InputTrackingRecyclerViewAdapter<S
         }
     }
 
-    public StockTakeRecyclerAdapter(Context context, List<StockTake> StockTakes) {
+    public StockTakeRecyclerAdapter(Context context, List<WarehouseStockTake> StockTakes) {
         super(context);
         mContext = context;
         mStockTakes = StockTakes;
@@ -121,10 +122,10 @@ public class StockTakeRecyclerAdapter extends InputTrackingRecyclerViewAdapter<S
             viewHolder.itemView.setBackgroundDrawable(selectedDrawable);
         }
         viewHolder.itemView.setSelected(isSelected);
-        viewHolder.getTextViewDocId().setText(mStockTakes.get(position).getDocumentno());
-        viewHolder.getTextViewProvider().setText("位置: " + mStockTakes.get(position).getWarehousename());
-        viewHolder.getTextViewQty().setText("件數: " + mStockTakes.get(position).getLinecount().toString());
-        viewHolder.getTextViewDate().setText("盤點日期: " + mStockTakes.get(position).getStocktakedate());
+        viewHolder.getTextViewDocId().setText(mStockTakes.get(position).getDocumentNumber());
+        viewHolder.getTextViewProvider().setText("位置: " + mStockTakes.get(position).getWarehouse_Name());
+        viewHolder.getTextViewQty().setText("件數: " + mStockTakes.get(position).getLineCount().toString());
+        viewHolder.getTextViewDate().setText("盤點日期: " + mStockTakes.get(position).getStocktakeDate());
     }
 
     @Override

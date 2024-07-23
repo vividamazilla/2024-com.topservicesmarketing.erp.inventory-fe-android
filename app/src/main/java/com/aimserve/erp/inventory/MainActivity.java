@@ -19,10 +19,13 @@ import android.widget.Toast;
 import com.aimserve.erp.inventory.constants.AppConstants;
 import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.ActivityMainBinding;
+import com.aimserve.erp.inventory.lib.APIManager2Impl;
+import com.aimserve.erp.inventory.lib.APIManager2Interface;
 import com.aimserve.erp.inventory.lib.APIManagerImpl;
 import com.aimserve.erp.inventory.lib.APIManagerInterface;
 import com.aimserve.erp.inventory.model.LocatorLine;
 import com.aimserve.erp.inventory.model.ProductLine;
+import com.aimserve.erp.inventory.model.WarehouseProduct;
 import com.aimserve.erp.inventory.ui.HomeFragment;
 import com.aimserve.erp.inventory.ui.MovementDetailFragment;
 import com.aimserve.erp.inventory.ui.MovementFragment;
@@ -55,7 +58,7 @@ public class MainActivity extends AppCompatActivity {
 
     AppBarConfiguration mAppBarConfiguration;
     ActivityMainBinding binding;
-    APIManagerImpl api;
+    APIManager2Impl api;
     FrameLayout progressLayout;
     Fragment currentFragment;
     DrawerLayout drawer;
@@ -119,13 +122,13 @@ public class MainActivity extends AppCompatActivity {
         textViewOrgName.setText(sharedPreferences.getString(AppConstants.APP_SHAREDPREF_USERORG, "XX"));
 
         progressLayout = findViewById(R.id.progressLayoutMain);
-        api = new APIManagerImpl(this,
+        api = new APIManager2Impl(this,
                 !sharedPreferences.getString(AppConstants.APP_SHAREDPREF_SERVER_URL, "").equals("") ?
                         sharedPreferences.getString(AppConstants.APP_SHAREDPREF_SERVER_URL, "") :
                         AppConstants.APP_SERVER_URL
                 , AppConstants.APP_DEBUG);
         api.setDebug(false);
-        onCreateGetLocators();
+        onCreateGetProducts();
 
         // This callback will only be called when MyFragment is at least Started.
         OnBackPressedCallback callback = new OnBackPressedCallback(true /* enabled by default */) {
@@ -158,7 +161,7 @@ public class MainActivity extends AppCompatActivity {
         int id = item.getItemId();
         if (id == R.id.action_create) {
             if (currentFragment instanceof MovementFragment) {
-                ((MovementFragment) currentFragment).createDateset();
+                ((MovementFragment) currentFragment).createDataset();
             }
             if (currentFragment instanceof StockTakeFragment) {
                 ((StockTakeFragment) currentFragment).createDateset();
@@ -166,17 +169,18 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.action_complete) {
+            // To be done: replaced by complete?
             if (currentFragment instanceof ReceiptDetailFragment) {
-                ((ReceiptDetailFragment)currentFragment).submitDateset();
+                ((ReceiptDetailFragment)currentFragment).completeDataset();
             }
             if (currentFragment instanceof ShipmentDetailFragment) {
-                ((ShipmentDetailFragment)currentFragment).submitDateset();
+                ((ShipmentDetailFragment)currentFragment).completeDataset();
             }
             if (currentFragment instanceof MovementDetailFragment) {
-                ((MovementDetailFragment)currentFragment).submitDateset();
+                ((MovementDetailFragment)currentFragment).completeDataset();
             }
             if (currentFragment instanceof StockTakeDetailFragment) {
-                ((StockTakeDetailFragment)currentFragment).submitDateset();
+                ((StockTakeDetailFragment)currentFragment).completeDataset();
             }
             return true;
         }
@@ -316,52 +320,23 @@ public class MainActivity extends AppCompatActivity {
         return true;
     }
 
-    public APIManagerImpl getAPIManager() {
+    public APIManager2Impl getAPIManager() {
         return api;
     }
 
-    private void onCreateGetLocators() {
-        api.getLocators(new APIManagerInterface.GetLocatorsLsn() {
-            @Override
-            public void onStart() {
-                progressLayout.setVisibility(View.VISIBLE);
-            }
-            @Override
-            public void onSuccess(List<LocatorLine> locators) {
-                progressLayout.setVisibility(View.VISIBLE);
-                SharedPreferences sharedPreferences = getSharedPreferences(AppConstants.APP_SHAREDPREF, MODE_PRIVATE);
-                SharedPreferences.Editor edit = sharedPreferences.edit();
-                try {
-                    edit.putString(AppConstants.APP_SHAREDPREF_LOCATORS_JSON, new ObjectMapper().writeValueAsString(locators));
-                    edit.commit();
-                } catch (JsonProcessingException e) {
-                    toggleDialog(e.getLocalizedMessage(), false);
-                    e.printStackTrace();
-                }
-                onCreateGetProducts();
-            }
-            @Override
-            public void onFailure(int statusCode, String msg) {
-                progressLayout.setVisibility(View.VISIBLE);
-                toggleDialog(msg, false);
-                onCreateGetProducts();
-            }
-        });
-    }
-
     private void onCreateGetProducts() {
-        api.getProducts("", new APIManagerInterface.GetProductsLsn() {
+        api.getProducts("", "1", "DKSH", "0", "dksh", new APIManager2Interface.GetProductLsn() {
             @Override
             public void onStart() {
                 progressLayout.setVisibility(View.VISIBLE);
             }
             @Override
-            public void onSuccess(List<ProductLine> products) {
+            public void onSuccess(List<WarehouseProduct> products) {
                 progressLayout.setVisibility(View.VISIBLE);
                 SharedPreferences sharedPreferences = getSharedPreferences(AppConstants.APP_SHAREDPREF, MODE_PRIVATE);
                 SharedPreferences.Editor edit = sharedPreferences.edit();
                 try {
-                    edit.putString(AppConstants.APP_SHAREDPREF_PRODYCTS_JSON, new ObjectMapper().writeValueAsString(products));
+                    edit.putString(AppConstants.APP_SHAREDPREF_PRODUCTS_JSON, new ObjectMapper().writeValueAsString(products));
                     edit.commit();
                 } catch (JsonProcessingException e) {
                     toggleDialog(e.getLocalizedMessage(), false);

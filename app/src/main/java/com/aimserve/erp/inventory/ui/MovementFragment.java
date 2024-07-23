@@ -7,7 +7,6 @@ import android.icu.util.Calendar;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,6 +16,7 @@ import android.widget.Button;
 import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -33,10 +33,13 @@ import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.adapter.MovementRecyclerAdapter;
 import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentMovementBinding;
+import com.aimserve.erp.inventory.lib.APIManager2Impl;
+import com.aimserve.erp.inventory.lib.APIManager2Interface;
 import com.aimserve.erp.inventory.lib.APIManagerImpl;
 import com.aimserve.erp.inventory.lib.APIManagerInterface;
 import com.aimserve.erp.inventory.model.Movement;
-import com.aimserve.erp.inventory.model.StockTake;
+import com.aimserve.erp.inventory.model.WarehouseMovement;
+import com.aimserve.erp.inventory.model.WarehouseReceiptLine;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -48,10 +51,11 @@ public class MovementFragment extends Fragment {
     private FragmentMovementBinding binding;
     private MovementRecyclerAdapter mAdapter;
     private RecyclerView recyclerView;
-    private List<Movement> mMovements;
+    private List<WarehouseMovement> mMovements;
     private String scannedTxt;
     private Button buttonScan, buttonFilter, actionFilter, actionClearFilter;
-    private static EditText filterDocId, filterVendor, filterStartDate, filterEndDate;
+    private static EditText filterDocumentNumber, filterVendor, filterDateFrom, filterDateTo;
+    private static TextView filterVendorTitle;
     private AlertDialog mDialog;
     private boolean supressEdit = false;
 
@@ -79,8 +83,8 @@ public class MovementFragment extends Fragment {
                 }
                 if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
                     scannedTxt = et.getText().toString();
-                    for (Movement movement: mMovements) {
-                        if (movement.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                    for (WarehouseMovement movement: mMovements) {
+                        if (movement.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                             FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
                             transaction.add(R.id.nav_host_fragment, new MovementDetailFragment(movement), "MovementDetailFragment");
                             transaction.addToBackStack("MovementDetailFragment");
@@ -102,10 +106,11 @@ public class MovementFragment extends Fragment {
                 public void afterTextChanged(Editable editable) {
                     if (supressEdit) return;
                     scannedTxt = et.getText().toString().replaceAll("\r", "").replaceAll("\n", "");
-                    for (Movement movement: mMovements) {
-                        if (movement.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                    for (WarehouseMovement movement: mMovements) {
+                        if (movement.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                             FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(movement.getMovementid()), "MovementDetailFragment");
+                            // why StockTakeDetailFragment is created instead of MovementDetail? Is it a typo?
+                            transaction.add(R.id.nav_host_fragment, new MovementDetailFragment(movement), "MovementDetailFragment");
                             transaction.addToBackStack("MovementDetailFragment");
                             transaction.commit();
                             mDialog.dismiss();
@@ -116,8 +121,8 @@ public class MovementFragment extends Fragment {
             });
             ad.setNegativeButton("確認", (dialog, whichButton) -> {
                 scannedTxt = et.getText().toString();
-                for (Movement movement: mMovements) {
-                    if (movement.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                for (WarehouseMovement movement: mMovements) {
+                    if (movement.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                         FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
                         transaction.add(R.id.nav_host_fragment, new MovementDetailFragment(movement), "MovementDetailFragment");
                         transaction.addToBackStack("MovementDetailFragment");
@@ -140,27 +145,32 @@ public class MovementFragment extends Fragment {
         actionFilter.setOnClickListener(view -> {
             InputMethodManager imm = (InputMethodManager)getActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-            getDateset(null);
+            getDataset(null);
         });
-        filterDocId = binding.filterDocId;
+        filterDocumentNumber = binding.filterDocId;
+
         filterVendor = binding.filterVendor;
-        filterStartDate = binding.filterStartDate;
-        filterStartDate.setOnClickListener(view -> {
+//        filterVendorTitle = binding.filterVendorTitle;
+        filterVendor.setVisibility(View.INVISIBLE); // no need to filter out "供应商"
+//        filterVendorTitle.setVisibility(View.INVISIBLE);
+
+        filterDateFrom = binding.filterStartDate;
+        filterDateFrom.setOnClickListener(view -> {
             DialogFragment newFragment = new MovementFragment.DatePickerFragment();
             newFragment.show(getActivity().getSupportFragmentManager(), "datePicker");
         });
-        filterEndDate = binding.filterEndDate;
-        filterEndDate.setOnClickListener(view -> {
+        filterDateTo = binding.filterEndDate;
+        filterDateTo.setOnClickListener(view -> {
             DialogFragment newFragment = new MovementFragment.DateToPickerFragment();
             newFragment.show(getActivity().getSupportFragmentManager(), "dateToPicker");
         });
         actionClearFilter = binding.actionClearFilter;
         actionClearFilter.setOnClickListener(view -> {
-            filterDocId.getText().clear();
-            filterVendor.getText().clear();
-            filterStartDate.getText().clear();
-            filterEndDate.getText().clear();
-            getDateset(null);
+            filterDocumentNumber.getText().clear();
+//            filterVendor.getText().clear();
+            filterDateFrom.getText().clear();
+            filterDateTo.getText().clear();
+            getDataset(null);
         });
         recyclerView.addItemDecoration(new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL));
         int scrollPosition = 0;
@@ -170,7 +180,7 @@ public class MovementFragment extends Fragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         recyclerView.scrollToPosition(scrollPosition);
         initDataset();
-        getDateset(null);
+        getDataset(null);
         mAdapter = new MovementRecyclerAdapter(getActivity(), mMovements);
         recyclerView.setAdapter(mAdapter);
 
@@ -181,27 +191,26 @@ public class MovementFragment extends Fragment {
         mMovements = new ArrayList<>();
     }
 
-    public void getDateset(Movement movement) {
-        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
-        String filterDocIdStr = filterDocId.getText().toString().trim();
-        String filterVendorStr = filterVendor.getText().toString().trim();
-        String filterStartDateStr = filterStartDate.getText().toString().trim();
-        String filterEndDateStr = filterEndDate.getText().toString().trim();
-        api.getMovements(filterDocIdStr, filterVendorStr, filterStartDateStr,filterEndDateStr, new APIManagerInterface.GetMovementsLsn() {
+    public void getDataset(WarehouseMovement movement) {
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+        String filterDocumentNumberStr = filterDocumentNumber.getText().toString().trim();
+        String filterDateFromStr = filterDateFrom.getText().toString().trim();
+        String filterDateToStr = filterDateFrom.getText().toString().trim();
+        api.postMovements(filterDateFromStr, filterDateToStr, "1", "0", filterDocumentNumberStr, new APIManager2Interface.PostMovementsLsn() {
             @Override
             public void onStart() {
                 ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
             }
             @Override
-            public void onSuccess(List<Movement> movements) {
+            public void onSuccess(List<WarehouseMovement> movements) {
                 ((MainActivity)getActivity()).toggleProgress(View.GONE);
                 mMovements.clear();
                 mMovements.addAll(movements);
                 mAdapter.notifyDataSetChanged();
 
                 if (movement != null) {
-                    for (Movement m: movements) {
-                        if (m.getDocumentno().equals(movement.getDocumentno())) {
+                    for (WarehouseMovement m: movements) {
+                        if (m.getDocumentNumber().equals(movement.getDocumentNumber())) {
                             FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
                             transaction.add(R.id.nav_host_fragment, new MovementDetailFragment(m), "MovementDetailFragment");
                             transaction.addToBackStack("MovementDetailFragment");
@@ -220,21 +229,21 @@ public class MovementFragment extends Fragment {
         });
     }
 
-    public void createDateset() {
-        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
+    public void createDataset() {
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
         LocalDateTime myDateObj = LocalDateTime.now();
         DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         String formattedDate = myDateObj.format(myFormatObj);
-        api.postMovement(formattedDate, new APIManagerInterface.PostMovement2Lsn() {
+        api.postMovement(formattedDate, new APIManager2Interface.PostMovementDateLsn() {
             @Override
             public void onStart() {
                 ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
             }
             @Override
-            public void onSuccess(Movement movement) {
+            public void onSuccess(WarehouseMovement movement) {
                 ((MainActivity)getActivity()).toggleProgress(View.GONE);
                 mMovements.clear();
-                getDateset(movement);
+                getDataset(movement);
             }
             @Override
             public void onFailure(int statusCode, String msg) {
@@ -257,7 +266,7 @@ public class MovementFragment extends Fragment {
         }
 
         public void onDateSet(DatePicker view, int year, int month, int day) {
-            filterStartDate.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
+            filterDateFrom.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
         }
     }
 
@@ -273,7 +282,7 @@ public class MovementFragment extends Fragment {
         }
 
         public void onDateSet(DatePicker view, int year, int month, int day) {
-            filterEndDate.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
+            filterDateTo.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
         }
     }
 

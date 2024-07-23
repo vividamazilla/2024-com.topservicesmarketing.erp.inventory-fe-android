@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.model.Receipt;
+import com.aimserve.erp.inventory.model.WarehouseReceipt;
 import com.aimserve.erp.inventory.ui.ReceiptDetailFragment;
 
 import java.util.List;
@@ -25,7 +26,7 @@ import java.util.List;
 public class ReceiptRecyclerAdapter extends InputTrackingRecyclerViewAdapter<ReceiptRecyclerAdapter.ViewHolder> {
     private static final String TAG = "ReceiptRecyclerAdapter";
     private Context mContext;
-    private List<Receipt> mReceipts;
+    private List<WarehouseReceipt> mReceipts;
     private static int row_index = -1;
 
     public class ViewHolder extends RecyclerView.ViewHolder {
@@ -40,7 +41,7 @@ public class ReceiptRecyclerAdapter extends InputTrackingRecyclerViewAdapter<Rec
                     row_index = getAbsoluteAdapterPosition();
                     ReceiptRecyclerAdapter.this.notifyDataSetChanged();
                     FragmentTransaction transaction = ((FragmentActivity)mContext).getSupportFragmentManager().beginTransaction();
-                    transaction.add(R.id.nav_host_fragment, new ReceiptDetailFragment(mReceipts.get(row_index).getReceiptid()), "ReceiptDetailFragment");
+                    transaction.add(R.id.nav_host_fragment, new ReceiptDetailFragment(mReceipts.get(row_index)), "ReceiptDetailFragment");
                     transaction.addToBackStack("ReceiptDetailFragment");
                     transaction.commit();
                 }
@@ -53,7 +54,7 @@ public class ReceiptRecyclerAdapter extends InputTrackingRecyclerViewAdapter<Rec
                             row_index = getAbsoluteAdapterPosition();
                             ReceiptRecyclerAdapter.this.notifyDataSetChanged();
                             FragmentTransaction transaction = ((FragmentActivity)mContext).getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new ReceiptDetailFragment(mReceipts.get(row_index).getReceiptid()), "MovementDetailFragment");
+                            transaction.add(R.id.nav_host_fragment, new ReceiptDetailFragment(mReceipts.get(row_index)), "MovementDetailFragment");
                             transaction.addToBackStack("MovementDetailFragment");
                             transaction.commit();
                             return true;
@@ -100,7 +101,7 @@ public class ReceiptRecyclerAdapter extends InputTrackingRecyclerViewAdapter<Rec
         }
     }
 
-    public ReceiptRecyclerAdapter(Context context, List<Receipt> receipts) {
+    public ReceiptRecyclerAdapter(Context context, List<WarehouseReceipt> receipts) {
         super(context);
         mContext = context;
         mReceipts = receipts;
@@ -122,10 +123,10 @@ public class ReceiptRecyclerAdapter extends InputTrackingRecyclerViewAdapter<Rec
             viewHolder.itemView.setBackgroundDrawable(selectedDrawable);
         }
         viewHolder.itemView.setSelected(isSelected);
-        viewHolder.getTextViewDocId().setText(mReceipts.get(position).getDocumentno());
-        viewHolder.getTextViewProvider().setText("供應商: " + mReceipts.get(position).getVendorname());
-        viewHolder.getTextViewQty().setText("件數: " + mReceipts.get(position).getLinecount().toString());
-        viewHolder.getTextViewDate().setText("收貨日期: " + mReceipts.get(position).getReceiptdate());
+        viewHolder.getTextViewDocId().setText(mReceipts.get(position).getDocumentNumber());
+        viewHolder.getTextViewProvider().setText("供應商: " + mReceipts.get(position).getClient_Name());
+        viewHolder.getTextViewQty().setText("件數: " + mReceipts.get(position).getLineCount().toString());
+        viewHolder.getTextViewDate().setText("收貨日期: " + mReceipts.get(position).getReceiptDate());
 //        viewHolder.getRecyclerListItemFrameLayout().setBackgroundColor(row_index == position ? Color.parseColor("#dddddd") : Color.parseColor("#ffffff"));
     }
 

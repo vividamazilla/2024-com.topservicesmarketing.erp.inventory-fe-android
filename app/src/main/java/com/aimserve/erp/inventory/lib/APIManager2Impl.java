@@ -1,8 +1,12 @@
 package com.aimserve.erp.inventory.lib;
 
+import static android.content.Context.MODE_PRIVATE;
+
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.util.Log;
 
+import com.aimserve.erp.inventory.constants.AppConstants;
 import com.aimserve.erp.inventory.model.TsmXExceptionTinyDto;
 import com.aimserve.erp.inventory.model.UserTokenDto;
 import com.aimserve.erp.inventory.model.WarehouseMovement;
@@ -29,20 +33,26 @@ import cz.msebera.android.httpclient.entity.StringEntity;
 
 public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2Interface{
 
+    private SharedPreferences sharedPreferences;
+
     public APIManager2Impl(Context context, String baseURL) {
         super(context, baseURL);
+        sharedPreferences = context.getSharedPreferences(AppConstants.APP_SHAREDPREF, MODE_PRIVATE);
     }
 
     public APIManager2Impl(Context context, String baseURL, boolean debug) {
         super(context, baseURL, debug);
+        sharedPreferences = context.getSharedPreferences(AppConstants.APP_SHAREDPREF, MODE_PRIVATE);
     }
 
     public APIManager2Impl(Context context, String baseURL, AsyncHttpClient client) {
         super(context, baseURL, client);
+        sharedPreferences = context.getSharedPreferences(AppConstants.APP_SHAREDPREF, MODE_PRIVATE);
     }
 
     public APIManager2Impl(Context context, String baseURL, AsyncHttpClient client, boolean debug) {
         super(context, baseURL, client, debug);
+        sharedPreferences = context.getSharedPreferences(AppConstants.APP_SHAREDPREF, MODE_PRIVATE);
     }
 
     // POST /oauth/token (Password)
@@ -68,10 +78,10 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
                         TsmXExceptionTinyDto xEx = mapper.readValue(responseString, TsmXExceptionTinyDto.class);
                         lsn.onFailure(statusCode, xEx.getMessage());
                     }
-                    // To be added: use a dtp to hold the JSON string returned
+                    // To be added: use a dto to hold the JSON string returned
                     UserTokenDto token = mapper.readValue(responseString, UserTokenDto.class);
 //                    setUserId(token.getUserid());
-//                    setUserAccessToken(token.getRequesttoken());
+                    setUserAccessToken(token.getAccessToken());
                     Log.d("Tree", "postLogin success");
                     lsn.onSuccess(token);
                 } catch (IOException e) {
@@ -91,7 +101,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     public void getProducts(String keyword, String active, String clientName, String complete, String documentNumber, APIManager2Interface.GetProductLsn lsn) {
         String URL = "/stock/products?keyword=";
         URL += (keyword != null? keyword : "");
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         RequestParams requestParams = new RequestParams();
         requestParams.put("active", active);
         requestParams.put("clientName", clientName);
@@ -150,7 +160,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
             jsonParams.put("documentNumber", documentNumber);
 
             StringEntity entity = new StringEntity(jsonParams.toString());
-            getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+            getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
             getClient().post(this.getContext(), this.getBaseURL()+URL, entity,"application/json", new TextHttpResponseHandler() {
                 public void onStart() {
                     lsn.onStart();
@@ -187,7 +197,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     @Override
     // GET /stock/receipt/{reference}/lines
     public void getReceiptLines(String reference, APIManager2Interface.GetReceiptLinesLsn lsn) {
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         getClient().get(this.getBaseURL()+"/stock/receipt/"+reference+"/lines", new TextHttpResponseHandler() {
             @Override
             public void onStart() {
@@ -224,7 +234,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     @Override
     // PUT /stock/receipt/{reference}/complete
     public void completeReceipt(String reference, APIManager2Interface.CompleteReceiptLsn lsn) {
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         getClient().put(this.getBaseURL()+"/stock/receipt/" + reference + "/complete", new TextHttpResponseHandler(){
             @Override
             public void onStart() {
@@ -278,7 +288,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
             jsonParams.put("store_Name", storeName);
 
             StringEntity entity = new StringEntity(jsonParams.toString());
-            getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+            getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
             getClient().post(this.getContext(), this.getBaseURL()+URL, entity, "application/json", new TextHttpResponseHandler() {
                 @Override
                 public void onStart() {
@@ -317,7 +327,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     @Override
     // GET /stock/shipment/{reference}/lines
     public void getShipmentLines(String reference, APIManager2Interface.GetShipmentLinesLsn lsn) {
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         getClient().get(this.getBaseURL()+"/stock/shipment/"+reference+"/lines", new TextHttpResponseHandler() {
             @Override
             public void onStart() {
@@ -354,7 +364,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     @Override
     // PUT /stock/shipment/{reference}/complete
     public void completeShipment(String reference, APIManager2Interface.CompleteShipmentLsn lsn) {
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         getClient().put(this.getBaseURL() + "/stock/shipment/" + reference + "/complete", new TextHttpResponseHandler() {
             @Override
             public void onStart() {
@@ -409,7 +419,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
             jsonParams.put("documentNumber", documentNumber);
 
             StringEntity entity = new StringEntity(jsonParams.toString());
-            getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+            getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
             getClient().post(this.getContext(), this.getBaseURL()+URL, entity,"application/json", new TextHttpResponseHandler() {
                 @Override
                 public void onStart() {
@@ -448,7 +458,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     // POST /stock/movement/date/{movement_date}
     public void postMovement(String movementDate, APIManager2Interface.PostMovementDateLsn lsn) {
         String URL = "/stock/movement/date/" + movementDate;
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         getClient().post(this.getBaseURL()+URL, new TextHttpResponseHandler() {
             @Override
             public void onStart() {
@@ -482,7 +492,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     @Override
     // GET /stock/movement/{reference}/lines
     public void getMovementLines(String reference, APIManager2Interface.GetMovementLinesLsn lsn) {
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         getClient().get(this.getBaseURL()+"/stock/movement/"+reference+"/lines", new TextHttpResponseHandler() {
             @Override
             public void onStart() {
@@ -518,7 +528,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     @Override
     // PUT /stock/movement/{reference}/complete
     public void completeMovement(String reference, APIManager2Interface.CompleteMovementLsn lsn) {
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         getClient().put(this.getBaseURL() + "/stock/movement/" + reference + "/complete", new TextHttpResponseHandler() {
             @Override
             public void onStart() {
@@ -576,7 +586,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
             jsonParams.put("warehouse_name", warehouseName);
 
             StringEntity entity = new StringEntity(jsonParams.toString());
-            getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+            getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
             getClient().post(this.getContext(), this.getBaseURL()+URL, entity, "application/json", new TextHttpResponseHandler() {
                 @Override
                 public void onStart() {
@@ -615,7 +625,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     // POST /stock/stocktake/date/{stocktake_date}
     public void postStockTake(String stockTakeDate, APIManager2Interface.PostStockTakeDateLsn lsn) {
         String URL = "/stock/stocktake/date/" + stockTakeDate;
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         getClient().get(this.getBaseURL()+URL, new TextHttpResponseHandler() {
             @Override
             public void onStart() {
@@ -649,7 +659,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     @Override
     // GET /stock/stocktake/{reference}/lines
     public void getStockTakeLines(String reference, APIManager2Interface.GetStockTakeLinesLsn lsn) {
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         getClient().get(this.getBaseURL()+"/stock/stocktake/"+reference+"/lines", new TextHttpResponseHandler() {
             @Override
             public void onStart() {
@@ -685,7 +695,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     @Override
     // PUT /stock/stocktake/{reference}/complete
     public void completeStockTake(String reference, APIManager2Interface.CompleteStockTakeLsn lsn) {
-        getClient().addHeader("Authorization", "Bearer b852ff8e-1def-4923-b811-3def0545ec4d");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
         getClient().put(this.getBaseURL() + "/stock/stocktake/" + reference + "/complete", new TextHttpResponseHandler() {
             @Override
             public void onStart() {

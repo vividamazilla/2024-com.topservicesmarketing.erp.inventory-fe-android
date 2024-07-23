@@ -17,9 +17,12 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import com.aimserve.erp.inventory.constants.AppConstants;
+import com.aimserve.erp.inventory.lib.APIManager2Impl;
+import com.aimserve.erp.inventory.lib.APIManager2Interface;
 import com.aimserve.erp.inventory.lib.APIManagerImpl;
 import com.aimserve.erp.inventory.lib.APIManagerInterface;
 import com.aimserve.erp.inventory.model.User2Token;
+import com.aimserve.erp.inventory.model.UserTokenDto;
 
 public class LoginActivity extends AppCompatActivity {
     FrameLayout progressLayout;
@@ -34,9 +37,11 @@ public class LoginActivity extends AppCompatActivity {
         password = findViewById(R.id.editTextTextPassword);
         server = findViewById(R.id.editTextTextServer);
         server.setHint(AppConstants.APP_SERVER_URL);
+        // Pre-fills the server URL input field if a URL is already stored in SharedPreferences
         if (!sharedPreferences.getString(AppConstants.APP_SHAREDPREF_SERVER_URL, "").equals("")) {
             server.setText(sharedPreferences.getString(AppConstants.APP_SHAREDPREF_SERVER_URL, ""));
         }
+        // Sets up a TextWatcher to update the stored server URL whenever the input field changes.
         server.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
@@ -58,42 +63,32 @@ public class LoginActivity extends AppCompatActivity {
         Button login = this.findViewById(R.id.buttonLogin);
         login.setOnClickListener(view -> {
             if (username.getText().length() != 0 && password.getText().length() != 0) {
-                APIManagerImpl api = new APIManagerImpl(this,
+                APIManager2Impl api = new APIManager2Impl(this.getApplicationContext(),
                         !sharedPreferences.getString(AppConstants.APP_SHAREDPREF_SERVER_URL, "").equals("") ?
                             sharedPreferences.getString(AppConstants.APP_SHAREDPREF_SERVER_URL, "") :
-                            AppConstants.APP_SERVER_URL
-                        , AppConstants.APP_DEBUG);
-                api.postLogin2(username.getText().toString(), password.getText().toString(), new APIManagerInterface.PostLogin2Lsn() {
+                            AppConstants.APP_SERVER_URL);
+                api.postLogin(username.getText().toString(), password.getText().toString(), new APIManager2Interface.PostLoginLsn() {
                     @Override
                     public void onStart() {
                         progressLayout.setVisibility(View.VISIBLE);
                     }
                     @Override
-                    public void onSuccess(User2Token token) {
+                    public void onSuccess(UserTokenDto token) {
                         progressLayout.setVisibility(View.GONE);
                         SharedPreferences sharedPreferences = getSharedPreferences(AppConstants.APP_SHAREDPREF, MODE_PRIVATE);
                         SharedPreferences.Editor edit = sharedPreferences.edit();
-                        edit.putInt(AppConstants.APP_SHAREDPREF_USERID, token.getUserid());
-                        edit.putString(AppConstants.APP_SHAREDPREF_USERNAME, token.getUsername());
-                        edit.commit();
-                        AlertDialog.Builder builderSingle = new AlertDialog.Builder(LoginActivity.this);
-                        builderSingle.setTitle("請選擇業務：");
-                        final ArrayAdapter<String> arrayAdapter = new ArrayAdapter<String>(LoginActivity.this, android.R.layout.select_dialog_singlechoice);
-                        for (User2Token.Token t: token.getTokens()) {
-                            arrayAdapter.add(t.getOrgName());
-                        }
-                        builderSingle.setNegativeButton("取消", (dialog, which) -> dialog.dismiss());
 
-                        builderSingle.setAdapter(arrayAdapter, (dialog, which) -> {
-                            edit.putString(AppConstants.APP_SHAREDPREF_USERAT, token.getTokens().get(which).getRequesttoken());
-                            edit.putInt(AppConstants.APP_SHAREDPREF_USEROID, token.getTokens().get(which).getOrgid());
-                            edit.putString(AppConstants.APP_SHAREDPREF_USERORG, token.getTokens().get(which).getOrgName());
-                            edit.commit();
-                            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                            startActivity(intent);
-                            LoginActivity.this.finish();
-                        });
-                        builderSingle.show();
+                        edit.putString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, token.getAccessToken());
+                        edit.putString(AppConstants.APP_SHAREDPREF_TOKEN_TYPE, token.getTokenType());
+                        edit.putString(AppConstants.APP_SHAREDPREF_REFRESH_TOKEN, token.getRefreshToken());
+                        edit.putInt(AppConstants.APP_SHAREDPREF_EXPIRES_IN, token.getExpiresIn());
+                        edit.putString(AppConstants.APP_SHAREDPREF_SCOPE, token.getScope());
+                        edit.commit();
+
+                        Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                        startActivity(intent);
+                        finish();
+
                     }
                     @Override
                     public void onFailure(int statusCode, String msg) {
@@ -110,6 +105,25 @@ public class LoginActivity extends AppCompatActivity {
                 return true;
             }
             return false;
+        });
+
+        // Add skip login button functionality
+        Button skipLogin = findViewById(R.id.buttonSkipLogin);
+        skipLogin.setOnClickListener(view -> {
+            SharedPreferences.Editor edit = sharedPreferences.edit();
+            edit.putString(AppConstants.APP_SHAREDPREF_SERVER_URL, "https://tsm-dev.vividamazilla.com/995f08d1-b91c-4eb2-8d34-517c828ae9b1");
+            edit.putString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, "b852ff8e-1def-4923-b811-3def0545ec4d");
+            edit.putString(AppConstants.APP_SHAREDPREF_TOKEN_TYPE, "bearer");
+            edit.putString(AppConstants.APP_SHAREDPREF_REFRESH_TOKEN, "9cca0df1-e2e5-425a-ad1d-e2d87c711576");
+            edit.putInt(AppConstants.APP_SHAREDPREF_EXPIRES_IN, 5183999);
+            edit.putString(AppConstants.APP_SHAREDPREF_SCOPE, "LOCKIS");
+            edit.apply();
+            System.out.println("Access token has been updated: " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
+
+
+            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+            startActivity(intent);
+            finish();
         });
     }
 }

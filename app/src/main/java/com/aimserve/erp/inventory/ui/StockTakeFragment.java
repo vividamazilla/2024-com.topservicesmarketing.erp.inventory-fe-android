@@ -35,10 +35,13 @@ import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.adapter.StockTakeRecyclerAdapter;
 import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentStocktakeBinding;
+import com.aimserve.erp.inventory.lib.APIManager2Impl;
+import com.aimserve.erp.inventory.lib.APIManager2Interface;
 import com.aimserve.erp.inventory.lib.APIManagerImpl;
 import com.aimserve.erp.inventory.lib.APIManagerInterface;
 import com.aimserve.erp.inventory.model.Movement;
 import com.aimserve.erp.inventory.model.StockTake;
+import com.aimserve.erp.inventory.model.WarehouseStockTake;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -50,10 +53,10 @@ public class StockTakeFragment extends Fragment {
     private FragmentStocktakeBinding binding;
     private StockTakeRecyclerAdapter mAdapter;
     private RecyclerView recyclerView;
-    private List<StockTake> mStockTakes;
+    private List<WarehouseStockTake> mStockTakes;
     private String scannedTxt;
     private Button buttonScan, buttonFilter, actionFilter, actionClearFilter;
-    private static EditText filterDocId, filterVendor, filterStartDate, filterEndDate;
+    private static EditText filterDocumentNumber, filterWarehouseName, filterDateFrom, filterDateTo;
     private AlertDialog mDialog;
     private boolean supressEdit = false;
 
@@ -80,10 +83,10 @@ public class StockTakeFragment extends Fragment {
                 }
                 if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
                     scannedTxt = et.getText().toString();
-                    for (StockTake stockTake: mStockTakes) {
-                        if (stockTake.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                    for (WarehouseStockTake stockTake: mStockTakes) {
+                        if (stockTake.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                             FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(stockTake.getStocktakeid()), "StockTakeDetailFragment");
+                            transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(stockTake), "StockTakeDetailFragment");
                             transaction.addToBackStack("StockTakeDetailFragment");
                             transaction.commit();
                             return true;
@@ -102,10 +105,10 @@ public class StockTakeFragment extends Fragment {
                 public void afterTextChanged(Editable editable) {
                     if (supressEdit) return;
                     scannedTxt = et.getText().toString().replaceAll("\r", "").replaceAll("\n", "");
-                    for (StockTake stockTake: mStockTakes) {
-                        if (stockTake.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                    for (WarehouseStockTake stockTake: mStockTakes) {
+                        if (stockTake.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                             FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(stockTake.getStocktakeid()), "StockTakeDetailFragment");
+                            transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(stockTake), "StockTakeDetailFragment");
                             transaction.addToBackStack("StockTakeDetailFragment");
                             transaction.commit();
                             mDialog.dismiss();
@@ -116,10 +119,10 @@ public class StockTakeFragment extends Fragment {
             });
             ad.setNegativeButton("確認", (dialog, whichButton) -> {
                 scannedTxt = et.getText().toString();
-                for (StockTake stockTake: mStockTakes) {
-                    if (stockTake.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                for (WarehouseStockTake stockTake: mStockTakes) {
+                    if (stockTake.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                         FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                        transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(stockTake.getStocktakeid()), "StockTakeDetailFragment");
+                        transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(stockTake), "StockTakeDetailFragment");
                         transaction.addToBackStack("StockTakeDetailFragment");
                         transaction.commit();
                         return;
@@ -139,27 +142,27 @@ public class StockTakeFragment extends Fragment {
         actionFilter.setOnClickListener(view -> {
             InputMethodManager imm = (InputMethodManager)getActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-            getDateset(null);
+            getDataset(null);
         });
-        filterDocId = binding.filterDocId;
-        filterVendor = binding.filterVendor;
-        filterStartDate = binding.filterStartDate;
-        filterStartDate.setOnClickListener(view -> {
+        filterDocumentNumber = binding.filterDocId;
+        filterWarehouseName = binding.filterVendor;
+        filterDateFrom = binding.filterStartDate;
+        filterDateFrom.setOnClickListener(view -> {
             DialogFragment newFragment = new StockTakeFragment.DatePickerFragment();
             newFragment.show(getActivity().getSupportFragmentManager(), "datePicker");
         });
-        filterEndDate = binding.filterEndDate;
-        filterEndDate.setOnClickListener(view -> {
+        filterDateTo = binding.filterEndDate;
+        filterDateTo.setOnClickListener(view -> {
             DialogFragment newFragment = new StockTakeFragment.DateToPickerFragment();
             newFragment.show(getActivity().getSupportFragmentManager(), "dateToPicker");
         });
         actionClearFilter = binding.actionClearFilter;
         actionClearFilter.setOnClickListener(view -> {
-            filterDocId.getText().clear();
-            filterVendor.getText().clear();
-            filterStartDate.getText().clear();
-            filterEndDate.getText().clear();
-            getDateset(null);
+            filterDocumentNumber.getText().clear();
+            filterWarehouseName.getText().clear();
+            filterDateFrom.getText().clear();
+            filterDateTo.getText().clear();
+            getDataset(null);
         });
         recyclerView.addItemDecoration(new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL));
         int scrollPosition = 0;
@@ -169,7 +172,7 @@ public class StockTakeFragment extends Fragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         recyclerView.scrollToPosition(scrollPosition);
         initDataset();
-        getDateset(null);
+        getDataset(null);
         mAdapter = new StockTakeRecyclerAdapter(getActivity(), mStockTakes);
         recyclerView.setAdapter(mAdapter);
 
@@ -180,34 +183,35 @@ public class StockTakeFragment extends Fragment {
         mStockTakes = new ArrayList<>();
     }
 
-    public void getDateset(StockTake stockTake) {
-        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
-        String filterDocIdStr = filterDocId.getText().toString().trim();
-        String filterVendorStr = filterVendor.getText().toString().trim();
-        String filterStartDateStr = filterStartDate.getText().toString().trim();
-        String filterEndDateStr = filterEndDate.getText().toString().trim();
-        api.getStockTakes(filterDocIdStr, filterVendorStr, filterStartDateStr,filterEndDateStr, new APIManagerInterface.GetStockTakesLsn() {
+    public void getDataset(WarehouseStockTake stockTake) {
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+//        String filterDocIdStr = filterDocId.getText().toString().trim();
+//        String filterVendorStr = filterVendor.getText().toString().trim();
+//        String filterStartDateStr = filterStartDate.getText().toString().trim();
+//        String filterEndDateStr = filterEndDate.getText().toString().trim();
+        api.postStockTakes("", "", "1", "0", "", "", new APIManager2Interface.PostStockTakesLsn() {
             @Override
             public void onStart() {
                 ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
             }
             @Override
-            public void onSuccess(List<StockTake> stockTakes) {
+            public void onSuccess(List<WarehouseStockTake> stockTakes) {
                 ((MainActivity)getActivity()).toggleProgress(View.GONE);
                 mStockTakes.clear();
+                System.out.println(stockTakes);
                 mStockTakes.addAll(stockTakes);
                 mAdapter.notifyDataSetChanged();
                 if (stockTake != null) {
-                    for (StockTake s: stockTakes) {
-                        if (s.getDocumentno().equals(stockTake.getDocumentno())) {
+                    for (WarehouseStockTake s: stockTakes) {
+                        if (s.getDocumentNumber().equals(stockTake.getDocumentNumber())) {
 
                             FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(s.getStocktakeid()), "StockTakeDetailFragment");
+                            transaction.add(R.id.nav_host_fragment, new StockTakeDetailFragment(s), "StockTakeDetailFragment");
                             transaction.addToBackStack("StockTakeDetailFragment");
                             transaction.commit();
                             break;
                         }
-                        Log.d("Tree", "s.getDocumentno" + s.getDocumentno() + " stockTake.getDocumentno()"+stockTake.getDocumentno());
+                        Log.d("Tree", "s.getDocumentNumber" + s.getDocumentNumber() + " stockTake.getDocumentno()"+stockTake.getDocumentNumber());
 
                     }
                 }
@@ -231,20 +235,20 @@ public class StockTakeFragment extends Fragment {
         builder.setPositiveButton("確定", (dialog, which) -> {
             String ic_Text = input.getText().toString();
             if (ic_Text.length() == 0) return;
-            APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
+            APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
             LocalDateTime myDateObj = LocalDateTime.now();
             DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("dd/MM/yyyy");
             String formattedDate = myDateObj.format(myFormatObj);
-            api.postStockTake(formattedDate, ic_Text, new APIManagerInterface.PostStockTake2Lsn() {
+            api.postStockTake(formattedDate, new APIManager2Interface.PostStockTakeDateLsn() {
                 @Override
                 public void onStart() {
                     ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
                 }
                 @Override
-                public void onSuccess(StockTake stockTake) {
+                public void onSuccess(WarehouseStockTake stockTake) {
                     ((MainActivity)getActivity()).toggleProgress(View.GONE);
                     mStockTakes.clear();
-                    getDateset(stockTake);
+                    getDataset(stockTake);
                 }
                 @Override
                 public void onFailure(int statusCode, String msg) {
@@ -270,7 +274,7 @@ public class StockTakeFragment extends Fragment {
         }
 
         public void onDateSet(DatePicker view, int year, int month, int day) {
-            filterStartDate.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
+            filterDateFrom.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
         }
     }
 
@@ -286,7 +290,7 @@ public class StockTakeFragment extends Fragment {
         }
 
         public void onDateSet(DatePicker view, int year, int month, int day) {
-            filterEndDate.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
+            filterDateTo.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
         }
     }
 

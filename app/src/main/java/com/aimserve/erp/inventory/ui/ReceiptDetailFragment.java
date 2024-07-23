@@ -30,6 +30,8 @@ import com.aimserve.erp.inventory.adapter.ReceiptDetailRecyclerAdapter;
 import com.aimserve.erp.inventory.constants.AppConstants;
 import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentReceiptDetailBinding;
+import com.aimserve.erp.inventory.lib.APIManager2Impl;
+import com.aimserve.erp.inventory.lib.APIManager2Interface;
 import com.aimserve.erp.inventory.lib.APIManagerImpl;
 import com.aimserve.erp.inventory.lib.APIManagerInterface;
 import com.aimserve.erp.inventory.model.LocatorLine;
@@ -37,6 +39,10 @@ import com.aimserve.erp.inventory.model.ProductLine;
 import com.aimserve.erp.inventory.model.Receipt;
 import com.aimserve.erp.inventory.model.ReceiptLine;
 import com.aimserve.erp.inventory.model.StockTake;
+import com.aimserve.erp.inventory.model.WarehouseLocator;
+import com.aimserve.erp.inventory.model.WarehouseProduct;
+import com.aimserve.erp.inventory.model.WarehouseReceipt;
+import com.aimserve.erp.inventory.model.WarehouseReceiptLine;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -52,23 +58,25 @@ public class ReceiptDetailFragment extends Fragment {
     private FragmentReceiptDetailBinding binding;
     private ReceiptDetailRecyclerAdapter mAdapter;
     private RecyclerView recyclerView;
-    private Integer mReceiptId;
-    private Receipt mReceipt;
-    private List<ReceiptLine> mReceiptLines;
+    private String mReceiptReference;
+//    private Receipt mReceipt;
+    private WarehouseReceipt mReceipt;
+    private List<WarehouseReceiptLine> mReceiptLines;
     private List<String> mReceiptLinesScanned;
-    private HashMap<String, LocatorLine> mLocators;
-    private HashMap<String, ProductLine> mProducts;
-    private EditText receiptDetailReceiptId, receiptDetailVendor, receiptDetailDate;
+    private HashMap<String, WarehouseProduct> mProducts;
+    private EditText receiptDetailReceiptId, receiptDetailClientName, receiptDetailDate;
     private TextView receiptDetailCompleted;
     private Button buttonScan;
     private AlertDialog alertDialog;
     private Integer scannedCnt = 0, locatorId = 0;
+    private String locatorNumber;
     private String scannedTxt, qtyTxt;
     private boolean supressEdit = false;
 
-    public ReceiptDetailFragment(Integer receiptId) {
+    public ReceiptDetailFragment(WarehouseReceipt receipt) {
         super();
-        mReceiptId = receiptId;
+        mReceipt = receipt;
+        mReceiptReference = receipt.getReference();
     }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -78,7 +86,7 @@ public class ReceiptDetailFragment extends Fragment {
         binding = FragmentReceiptDetailBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
         receiptDetailReceiptId = binding.receiptDetailDocId;
-        receiptDetailVendor = binding.receiptDetailVendor;
+        receiptDetailClientName = binding.receiptDetailVendor;
         receiptDetailDate = binding.receiptDetailDate;
         receiptDetailCompleted = binding.receiptDetailCompleted;
         buttonScan = binding.buttonScan;
@@ -102,8 +110,8 @@ public class ReceiptDetailFragment extends Fragment {
                         if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
                             scannedTxt = et.getText().toString().replaceAll("\r", "").replaceAll("\n", "");
 
-                            for (ReceiptLine line: mReceiptLines) {
-                                if (line.getProductvalue().equalsIgnoreCase(scannedTxt)) {
+                            for (WarehouseReceiptLine line: mReceiptLines) {
+                                if (line.getProduct().getBarCode().equalsIgnoreCase(scannedTxt)) {
                                     if (!mReceiptLinesScanned.contains(scannedTxt.toLowerCase(Locale.ROOT))) {
                                         scannedCnt++;
                                         receiptDetailCompleted.setText("完成: " + scannedCnt + "/" + mReceiptLines.size());
@@ -123,8 +131,8 @@ public class ReceiptDetailFragment extends Fragment {
                     public void onClick(DialogInterface dialog, int whichButton) {
                         scannedTxt = et.getText().toString().replaceAll("\r", "").replaceAll("\n", "");
 
-                        for (ReceiptLine line: mReceiptLines) {
-                            if (line.getProductvalue().equalsIgnoreCase(scannedTxt)) {
+                        for (WarehouseReceiptLine line: mReceiptLines) {
+                            if (line.getProduct().getBarCode().equalsIgnoreCase(scannedTxt)) {
                                 if (!mReceiptLinesScanned.contains(scannedTxt.toLowerCase(Locale.ROOT))) {
                                     scannedCnt++;
                                     receiptDetailCompleted.setText("完成: " + scannedCnt + "/" + mReceiptLines.size());
@@ -152,36 +160,37 @@ public class ReceiptDetailFragment extends Fragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         recyclerView.scrollToPosition(scrollPosition);
         initDataset();
-        getDateset(mReceiptId);
-        mAdapter = new ReceiptDetailRecyclerAdapter(this, mReceiptLines, mReceiptLinesScanned, mLocators, mProducts);
+        getDataset(mReceiptReference);
+        mAdapter = new ReceiptDetailRecyclerAdapter(this, mReceiptLines, mReceiptLinesScanned, mProducts);
         recyclerView.setAdapter(mAdapter);
-
         return root;
     }
 
     private void initDataset() {
         mReceiptLines = new ArrayList<>();
         mReceiptLinesScanned = new ArrayList<>();
-        mLocators = new HashMap<>();
+//        mLocators = new ArrayList<>();
+//        mLocators = new HashMap<>();
         SharedPreferences sharedPreferences = getActivity().getSharedPreferences(AppConstants.APP_SHAREDPREF, getActivity().MODE_PRIVATE);
-        String j = sharedPreferences.getString(AppConstants.APP_SHAREDPREF_LOCATORS_JSON, "[]");
-        try {
-            List<LocatorLine> _locators = new ObjectMapper().readValue(j, new TypeReference<List<LocatorLine>>(){});
-            for (LocatorLine locator: _locators) {
-                mLocators.put(locator.getLocatorvalue(), locator);
-                mLocators.put(locator.getLocatorid().toString(), locator);
-            }
-        } catch (IOException e) {
-            ((MainActivity)getActivity()).toggleDialog(e.getLocalizedMessage(), false);
-            e.printStackTrace();
-        }
+//        String j = sharedPreferences.getString(AppConstants.APP_SHAREDPREF_LOCATORS_JSON, "[]");
+//        try {
+//            List<LocatorLine> _locators = new ObjectMapper().readValue(j, new TypeReference<List<LocatorLine>>(){});
+//            for (LocatorLine locator: _locators) {
+//                mLocators.put(locator.getLocatorvalue(), locator);
+//                mLocators.put(locator.getLocatorid().toString(), locator);
+//            }
+//        } catch (IOException e) {
+//            ((MainActivity)getActivity()).toggleDialog(e.getLocalizedMessage(), false);
+//            e.printStackTrace();
+//        }
         mProducts = new HashMap<>();
-        j = sharedPreferences.getString(AppConstants.APP_SHAREDPREF_PRODYCTS_JSON, "[]");
+        String j = sharedPreferences.getString(AppConstants.APP_SHAREDPREF_PRODUCTS_JSON, "[]");
         try {
-            List<ProductLine> _products = new ObjectMapper().readValue(j, new TypeReference<List<ProductLine>>(){});
-            for (ProductLine product: _products) {
-                mProducts.put(product.getProductvalue(), product);
-                mProducts.put(product.getProductid().toString(), product);
+            List<WarehouseProduct> _products = new ObjectMapper().readValue(j, new TypeReference<List<WarehouseProduct>>(){});
+            for (WarehouseProduct product: _products) {
+//                mProducts.put(product.getProductvalue(), product);
+//                mProducts.put(product.getId().toString(), product);
+                mProducts.put(product.getBarCode(), product);
             }
         } catch (IOException e) {
             ((MainActivity)getActivity()).toggleDialog(e.getLocalizedMessage(), false);
@@ -189,23 +198,27 @@ public class ReceiptDetailFragment extends Fragment {
         }
     }
 
-    private void getDateset(Integer receiptid) {
-        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
-        api.getReceiptLines(receiptid, new APIManagerInterface.GetReceiptLinesLsn() {
+    private void getDataset(String mReceiptReference) {
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+        api.getReceiptLines(mReceiptReference, new APIManager2Interface.GetReceiptLinesLsn() {
             @Override
             public void onStart() {
                 ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
             }
             @Override
-            public void onSuccess(Receipt receipt, List<ReceiptLine> receiptlines) {
+            public void onSuccess(List<WarehouseReceiptLine> receiptLines) {
                 ((MainActivity)getActivity()).toggleProgress(View.GONE);
-                receiptDetailReceiptId.setText(receipt.getDocumentno());
-                receiptDetailVendor.setText(receipt.getVendorname());
-                receiptDetailDate.setText(receipt.getReceiptdate());
-                receiptDetailCompleted.setText("完成: " + scannedCnt + "/" + mReceiptLines.size());
-                mReceipt = receipt;
+                receiptDetailReceiptId.setText(mReceipt.getDocumentNumber().toString());
+                receiptDetailClientName.setText(mReceipt.getClient_Name());
+                receiptDetailDate.setText(mReceipt.getReceiptDate().toString());
+//                mReceipt = receipt;
+                // QuantityScanned returned is null
+                for (WarehouseReceiptLine l : receiptLines){
+                    l.setQuantityScanned(0);
+                }
                 mReceiptLines.clear();
-                mReceiptLines.addAll(receiptlines);
+                mReceiptLines.addAll(receiptLines);
+                receiptDetailCompleted.setText("完成: " + scannedCnt + "/" + mReceiptLines.size());
                 mAdapter.notifyDataSetChanged();
             }
             @Override
@@ -217,9 +230,9 @@ public class ReceiptDetailFragment extends Fragment {
         });
     }
 
-    private void completeDateset() {
-        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
-        api.postReceiptComplete(mReceiptId, new APIManagerInterface.PostReceiptCompleteLsn() {
+    public void completeDataset() {
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+        api.completeReceipt(mReceiptReference, new APIManager2Interface.CompleteReceiptLsn() {
             @Override
             public void onStart() {
                 ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
@@ -227,139 +240,149 @@ public class ReceiptDetailFragment extends Fragment {
             @Override
             public void onSuccess() {
                 ReceiptFragment rf = (ReceiptFragment) getActivity().getSupportFragmentManager().findFragmentByTag("ReceiptFragment");
-                rf.getDateset();
+                rf.getDataset();
                 ((MainActivity)getActivity()).toggleProgress(View.GONE);
                 ((MainActivity)getActivity()).toggleDialog("完成", true);
                 getActivity().getSupportFragmentManager().popBackStackImmediate();
             }
             @Override
             public void onFailure(int statusCode, String msg) {
-                getDateset(mReceiptId);
+                getDataset(mReceiptReference);
                 ((MainActivity)getActivity()).toggleProgress(View.GONE);
                 ((MainActivity)getActivity()).toggleDialog(msg, false);
             }
         });
     }
 
-    public void submitDateset() {
-        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
-        try {
-            mReceipt.setLines(mReceiptLines);
-            api.postReceipt(mReceipt, new APIManagerInterface.PostReceiptLsn() {
-                @Override
-                public void onStart() {
-                    ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
-                }
-                @Override
-                public void onSuccess() {
-                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
-                    completeDateset();
-                }
-                @Override
-                public void onFailure(int statusCode, String msg) {
-                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
-                    ((MainActivity)getActivity()).toggleDialog(msg, false);
-                }
-            });
-        } catch (JsonProcessingException e) {
-            e.printStackTrace();
-            ((MainActivity)getActivity()).toggleDialog("Exception", false);
-            Toast.makeText(getActivity(), "Exception", Toast.LENGTH_LONG).show();
-        }
-    }
+//    public void submitDataset() {
+//        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+//        try {
+//            mReceipt.setLines(mReceiptLines);
+//            api.postReceipt(mReceipt, new APIManagerInterface.PostReceiptLsn() {
+//                @Override
+//                public void onStart() {
+//                    ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
+//                }
+//                @Override
+//                public void onSuccess() {
+//                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
+//                    completeDateset();
+//                }
+//                @Override
+//                public void onFailure(int statusCode, String msg) {
+//                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
+//                    ((MainActivity)getActivity()).toggleDialog(msg, false);
+//                }
+//            });
+//        } catch (JsonProcessingException e) {
+//            e.printStackTrace();
+//            ((MainActivity)getActivity()).toggleDialog("Exception", false);
+//            Toast.makeText(getActivity(), "Exception", Toast.LENGTH_LONG).show();
+//        }
+//    }
 
-    public void toggleEdit(ReceiptLine line, boolean isAdd) {
-        locatorId = line.getLocatorid();
+    public void toggleEdit(WarehouseReceiptLine line, boolean isAdd) {
+        locatorId = line.getLocator().getId();
         AlertDialog.Builder ud = new AlertDialog.Builder(getActivity());
         ud.setTitle(isAdd ? "新建明細" : "修改明細");
         View inflated = getLayoutInflater().inflate(R.layout.layout_update_popup, null);
         inflated.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         ud.setView(inflated);
         final TextView prodId = inflated.findViewById(R.id.updateDialogProductId);
-        prodId.setText(line.getProductvalue().toString());
+        prodId.setText(line.getProduct().getBarCode().toString()); // 产品编号 = id or barcode?
         final TextView expectQty = inflated.findViewById(R.id.updateDialogExpectQty);
-        expectQty.setText(line.getExpectedqty().toString());
+        expectQty.setText(line.getQuantityExpected().toString());
         final EditText qty = inflated.findViewById(R.id.updateDialogQty);
-        qty.setText(line.getScanqty().toString());
+//        System.out.println(line);
+        qty.setText(line.getQuantityScanned().toString()); // QuantityScanned is null
         final EditText locatorValue = inflated.findViewById(R.id.updateDialogLocatortValue);
-        if (line.getLocatorid().intValue() != 0)
-            locatorValue.setText(mLocators.get(line.getLocatorid().toString()).getLocatorvalue());
-        locatorValue.setOnKeyListener((view1, keyCode, event) -> {
-            if(keyCode == KeyEvent.KEYCODE_DEL && event.getAction() == KeyEvent.ACTION_DOWN){
-                supressEdit = true;
-                locatorId = 0;
-                locatorValue.setText("");
-                supressEdit = false;
-            }
-            if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
-                if (isAdd) {
-                    for (ReceiptLine l: mReceiptLines) {
-                        if (l.getLocatorid().intValue() == line.getLocatorid().intValue()
-                                && l.getProductid().intValue() == line.getProductid().intValue()) {
-                            if (l != line) ((MainActivity)getActivity()).toggleDialog("目標位置已有該產品，無法新建", false);
-                            return true;
-                        }
-                    }
-                }
-                if (locatorId != 0) {
-                    line.setLocatorid(locatorId);
-                } else {
-                    ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
-                    return true;
-                }
-                qtyTxt = qty.getText().toString();
-                line.setScanqty(Integer.parseInt(qtyTxt));
-                if (isAdd) {
-                    mReceiptLines.add(line);
-                }
-                mAdapter.notifyDataSetChanged();
-            }
-            return false;
-        });
-        locatorValue.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
-            @Override
-            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
-            @Override
-            public void afterTextChanged(Editable editable) {
-                if (supressEdit) return;
-                locatorId = 0;
-                String locatorIdStr = editable.toString().replaceAll("\r", "").replaceAll("\n", "");
-                if (locatorIdStr.length() != 0) {
-                    if (mLocators.containsKey(locatorIdStr)) {
-                        locatorId =  mLocators.get(locatorIdStr).getLocatorid();
-                        supressEdit = true;
-                        locatorValue.setText(mLocators.get(locatorIdStr).getLocatorvalue());
-                        supressEdit = false;
-                        alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus();
-                    }
-                } else {
-                    ((MainActivity)getActivity()).toggleDialog("位置輸入錯誤", false);
-                    locatorId = 0;
-                    locatorValue.setText(mLocators.get(line.getLocatorid().toString()).getLocatorvalue());
-                }
-            }
-        });
+        if (line.getLocator().getId().intValue() != 0) locatorValue.setText(line.getLocator().getNumber());
+//            locatorValue.setText(mLocators.get(line.getLocatorid().toString()).getLocatorvalue());
+//        locatorValue.setOnKeyListener((view1, keyCode, event) -> {
+//            if(keyCode == KeyEvent.KEYCODE_DEL && event.getAction() == KeyEvent.ACTION_DOWN){
+//                supressEdit = true;
+//                locatorId = 0;
+//                locatorValue.setText("");
+//                supressEdit = false;
+//            }
+//            if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
+//                if (isAdd) {
+//                    for (WarehouseReceiptLine l: mReceiptLines) {
+//                        if (l.getLocator().getId().intValue() == line.getLocator().getId().intValue()
+//                                && l.getProduct().getId().intValue() == line.getProduct().getId().intValue()) {
+//                            if (l != line) ((MainActivity)getActivity()).toggleDialog("目標位置已有該產品，無法新建", false);
+//                            return true;
+//                        }
+//                    }
+//                }
+//                if (locatorId != 0) {
+//                    // To be altered: how to set up the locator of a receiptLine? Provide an object or an int?
+//                    WarehouseLocator newLocator = new WarehouseLocator();
+//                    newLocator.setId(locatorId);
+//                    line.setLocator(newLocator);
+//                    locatorValue.setText(""); // To be added, don't have information of locators at local
+//                } else {
+//                    ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
+//                    return true;
+//                }
+//                qtyTxt = qty.getText().toString();
+//                line.setQuantityScanned(Integer.parseInt(qtyTxt));
+//                if (isAdd) {
+//                    mReceiptLines.add(line);
+//                }
+//                mAdapter.notifyDataSetChanged();
+//            }
+//            return false;
+//        });
+//        locatorValue.addTextChangedListener(new TextWatcher() {
+//            @Override
+//            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
+//            @Override
+//            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
+//            @Override
+//            public void afterTextChanged(Editable editable) {
+//                // don't have information of locators at local, cannot check
+//                if (supressEdit) return;
+//                locatorId = 0;
+//                String locatorIdStr = editable.toString().replaceAll("\r", "").replaceAll("\n", "");
+//                if (locatorIdStr.length() != 0) {
+//                    if (mLocators.containsKey(locatorIdStr)) {
+//                        locatorId =  mLocators.get(locatorIdStr).getLocatorid();
+//                        supressEdit = true;
+//                        locatorValue.setText(mLocators.get(locatorIdStr).getLocatorvalue());
+//                        supressEdit = false;
+//                        alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus();
+//                    }
+//                } else {
+//                    ((MainActivity)getActivity()).toggleDialog("位置輸入錯誤", false);
+//                    locatorId = 0;
+//                    locatorValue.setText(mLocators.get(line.getLocatorid().toString()).getLocatorvalue());
+//                }
+//            }
+//        });
         ud.setNegativeButton("確認", new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int whichButton) {
                 if (isAdd) {
-                    for (ReceiptLine l: mReceiptLines) {
-                        if (l.getLocatorid().intValue() == line.getLocatorid().intValue()
-                            && l.getProductid().intValue() == line.getProductid().intValue()) {
+                    for (WarehouseReceiptLine l: mReceiptLines) {
+                        if (l.getLocator().getId().intValue() == line.getLocator().getId().intValue()
+                            && l.getProduct().getId().intValue() == line.getProduct().getId().intValue()) {
                             if (l != line) ((MainActivity)getActivity()).toggleDialog("目標位置已有該產品，無法新建", false);
                             return;
                         }
                     }
                 }
                 if (locatorId != 0) {
-                    line.setLocatorid(locatorId);
+                    // To be altered: how to set up the locator of a receiptLine? Provide an object or an int?
+                    WarehouseLocator newLocator = new WarehouseLocator();
+                    newLocator.setId(locatorId);
+                    newLocator.setNumber(locatorValue.getText().toString());
+                    line.setLocator(newLocator);
                 } else {
                     ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
                     return;
                 }
                 qtyTxt = qty.getText().toString();
-                line.setScanqty(Integer.parseInt(qtyTxt));
+                line.setQuantityScanned(Integer.parseInt(qtyTxt));
                 if (isAdd) {
                     mReceiptLines.add(line);
                 }
@@ -369,25 +392,37 @@ public class ReceiptDetailFragment extends Fragment {
         ud.setPositiveButton("取消", (dialog1, whichButton1) -> dialog1.cancel());
         if (!isAdd) ud.setNeutralButton("新建", (dialog1, whichButton) -> {
             if (locatorId != 0) {
-                line.setLocatorid(locatorId);
+                // To be altered: how to set up the locator of a receiptLine? Provide an object or an int?
+                WarehouseLocator newLocator = new WarehouseLocator();
+                newLocator.setId(locatorId);
+                line.setLocator(newLocator);
+//                line.setLocatorid(locatorId);
             } else {
                 ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
                 return;
             }
             qtyTxt = qty.getText().toString();
-            line.setScanqty(Integer.parseInt(qtyTxt));
+            line.setQuantityScanned(Integer.parseInt(qtyTxt));
             mAdapter.notifyDataSetChanged();
             dialog1.cancel();
-            ReceiptLine newLine = new ReceiptLine();
-            newLine.setExpectedqty(0);
-            newLine.setProductvalue(line.getProductvalue());
-            newLine.setProductname(line.getProductname());
-            newLine.setLocatorid(0);
-            newLine.setProductid(line.getProductid());
-            newLine.setLineno(line.getLineno());
-            newLine.setPolineid(0);
-            newLine.setReceiptlineid(0);
-            newLine.setScanqty(0);
+//            ReceiptLine newLine = new ReceiptLine();
+//            newLine.setExpectedqty(0);
+//            newLine.setProductvalue(line.getProductvalue());
+//            newLine.setProductname(line.getProductname());
+//            newLine.setLocatorid(0);
+//            newLine.setProductid(line.getProductid());
+//            newLine.setLineno(line.getLineno());
+//            newLine.setPolineid(0);
+//            newLine.setReceiptlineid(0);
+//            newLine.setScanqty(0);
+            WarehouseReceiptLine newLine = new WarehouseReceiptLine();
+            newLine.setQuantityExpected(0);
+            newLine.setProduct(line.getProduct());
+            newLine.setProduct_Name(line.getProduct_Name());
+            newLine.setLocator(line.getLocator());
+            newLine.setReceipt(line.getReceipt());
+            newLine.setQuantityScanned(0);
+            newLine.setLineNumber(line.getLineNumber());
             toggleEdit(newLine, true);
         });
         alertDialog = ud.show();

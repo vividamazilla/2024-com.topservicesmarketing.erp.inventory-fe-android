@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.model.Movement;
+import com.aimserve.erp.inventory.model.WarehouseMovement;
 import com.aimserve.erp.inventory.ui.MovementDetailFragment;
 
 import java.util.List;
@@ -26,7 +27,7 @@ import java.util.List;
 public class MovementRecyclerAdapter extends InputTrackingRecyclerViewAdapter<MovementRecyclerAdapter.ViewHolder> {
     private static final String TAG = "MovementRecyclerAdapter";
     private Context mContext;
-    private List<Movement> mMovements;
+    private List<WarehouseMovement> mMovements;
     private static int row_index = -1;
 
     public class ViewHolder extends RecyclerView.ViewHolder {
@@ -101,7 +102,7 @@ public class MovementRecyclerAdapter extends InputTrackingRecyclerViewAdapter<Mo
         }
     }
 
-    public MovementRecyclerAdapter(Context context, List<Movement> movements) {
+    public MovementRecyclerAdapter(Context context, List<WarehouseMovement> movements) {
         super(context);
         mContext = context;
         mMovements = movements;
@@ -124,10 +125,10 @@ public class MovementRecyclerAdapter extends InputTrackingRecyclerViewAdapter<Mo
             viewHolder.itemView.setBackgroundDrawable(selectedDrawable);
         }
         viewHolder.itemView.setSelected(isSelected);
-        viewHolder.getTextViewDocId().setText(mMovements.get(position).getDocumentno());
+        viewHolder.getTextViewDocId().setText(mMovements.get(position).getDocumentNumber());
         viewHolder.getTextViewProvider().setVisibility(View.GONE);
-        viewHolder.getTextViewQty().setText("件數: " + mMovements.get(position).getLinecount());
-        viewHolder.getTextViewDate().setText("移倉日期: " + mMovements.get(position).getMovementdate());
+        viewHolder.getTextViewQty().setText("件數: " + mMovements.get(position).getLineCount());
+        viewHolder.getTextViewDate().setText("移倉日期: " + mMovements.get(position).getMovementDate());
 //        viewHolder.getRecyclerListItemFrameLayout().setBackgroundColor(row_index == position ? Color.parseColor("#dddddd") : Color.parseColor("#ffffff"));
     }
 

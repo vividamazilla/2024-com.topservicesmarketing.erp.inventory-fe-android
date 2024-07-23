@@ -25,6 +25,11 @@ public class WarehouseMovementLine {
 
     public WarehouseMovementLine(){}
 
+    public WarehouseMovementLine(WarehouseProduct product){
+        this.product = product;
+        this.product_Name = product.getName();
+    }
+
     public WarehouseMovementLine(Integer id,
                                  String reference,
                                  Integer movement,

@@ -32,9 +32,12 @@ import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.adapter.ShipmentRecyclerAdapter;
 import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentShipmentBinding;
+import com.aimserve.erp.inventory.lib.APIManager2Impl;
+import com.aimserve.erp.inventory.lib.APIManager2Interface;
 import com.aimserve.erp.inventory.lib.APIManagerImpl;
 import com.aimserve.erp.inventory.lib.APIManagerInterface;
 import com.aimserve.erp.inventory.model.Shipment;
+import com.aimserve.erp.inventory.model.WarehouseShipment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,10 +47,10 @@ public class ShipmentFragment extends Fragment {
     private FragmentShipmentBinding binding;
     private ShipmentRecyclerAdapter mAdapter;
     private RecyclerView recyclerView;
-    private List<Shipment> mShipments;
+    private List<WarehouseShipment> mShipments;
     private String scannedTxt;
     private Button buttonScan, buttonFilter, actionFilter, actionClearFilter;
-    private static EditText filterDocId, filterVendor, filterStartDate, filterEndDate;
+    private static EditText filterDocumentNumber, filterStoreName, filterDateFrom, filterDateTo;
     private AlertDialog mDialog;
     private boolean supressEdit = false;
 
@@ -74,10 +77,10 @@ public class ShipmentFragment extends Fragment {
                 }
                 if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
                     scannedTxt = et.getText().toString();
-                    for (Shipment shipment: mShipments) {
-                        if (shipment.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                    for (WarehouseShipment shipment: mShipments) {
+                        if (shipment.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                             FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new ShipmentDetailFragment(shipment.getShipmentid()), "ShipmentDetailFragment");
+                            transaction.add(R.id.nav_host_fragment, new ShipmentDetailFragment(shipment), "ShipmentDetailFragment");
                             transaction.addToBackStack("ShipmentDetailFragment");
                             transaction.commit();
                             return true;
@@ -96,10 +99,10 @@ public class ShipmentFragment extends Fragment {
                 public void afterTextChanged(Editable editable) {
                     if (supressEdit) return;
                     scannedTxt = et.getText().toString().replaceAll("\r", "").replaceAll("\n", "");
-                    for (Shipment shipment: mShipments) {
-                        if (shipment.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                    for (WarehouseShipment shipment: mShipments) {
+                        if (shipment.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                             FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                            transaction.add(R.id.nav_host_fragment, new ShipmentDetailFragment(shipment.getShipmentid()), "ShipmentDetailFragment");
+                            transaction.add(R.id.nav_host_fragment, new ShipmentDetailFragment(shipment), "ShipmentDetailFragment");
                             transaction.addToBackStack("ShipmentDetailFragment");
                             transaction.commit();
                             mDialog.dismiss();
@@ -110,10 +113,10 @@ public class ShipmentFragment extends Fragment {
             });
             ad.setNegativeButton("確認", (dialog, whichButton) -> {
                 scannedTxt = et.getText().toString();
-                for (Shipment shipment: mShipments) {
-                    if (shipment.getDocumentno().equalsIgnoreCase(scannedTxt)) {
+                for (WarehouseShipment shipment: mShipments) {
+                    if (shipment.getDocumentNumber().equalsIgnoreCase(scannedTxt)) {
                         FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                        transaction.add(R.id.nav_host_fragment, new ShipmentDetailFragment(shipment.getShipmentid()), "ShipmentDetailFragment");
+                        transaction.add(R.id.nav_host_fragment, new ShipmentDetailFragment(shipment), "ShipmentDetailFragment");
                         transaction.addToBackStack("ShipmentDetailFragment");
                         transaction.commit();
                         return;
@@ -135,24 +138,24 @@ public class ShipmentFragment extends Fragment {
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
             getDateset();
         });
-        filterDocId = binding.filterDocId;
-        filterVendor = binding.filterVendor;
-        filterStartDate = binding.filterStartDate;
-        filterStartDate.setOnClickListener(view -> {
+        filterDocumentNumber = binding.filterDocId;
+        filterStoreName = binding.filterVendor;
+        filterDateFrom = binding.filterStartDate;
+        filterDateFrom.setOnClickListener(view -> {
             DialogFragment newFragment = new ShipmentFragment.DatePickerFragment();
             newFragment.show(getActivity().getSupportFragmentManager(), "datePicker");
         });
-        filterEndDate = binding.filterEndDate;
-        filterEndDate.setOnClickListener(view -> {
+        filterDateTo = binding.filterEndDate;
+        filterDateTo.setOnClickListener(view -> {
             DialogFragment newFragment = new ShipmentFragment.DateToPickerFragment();
             newFragment.show(getActivity().getSupportFragmentManager(), "dateToPicker");
         });
         actionClearFilter = binding.actionClearFilter;
         actionClearFilter.setOnClickListener(view -> {
-            filterDocId.getText().clear();
-            filterVendor.getText().clear();
-            filterStartDate.getText().clear();
-            filterEndDate.getText().clear();
+            filterDocumentNumber.getText().clear();
+            filterStoreName.getText().clear();
+            filterDateFrom.getText().clear();
+            filterDateTo.getText().clear();
             getDateset();
         });
         recyclerView.addItemDecoration(new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL));
@@ -175,18 +178,18 @@ public class ShipmentFragment extends Fragment {
     }
 
     public void getDateset() {
-        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
-        String filterDocIdStr = filterDocId.getText().toString().trim();
-        String filterVendorStr = filterVendor.getText().toString().trim();
-        String filterStartDateStr = filterStartDate.getText().toString().trim();
-        String filterEndDateStr = filterEndDate.getText().toString().trim();
-        api.getShipments(filterDocIdStr, filterVendorStr, filterStartDateStr,filterEndDateStr, new APIManagerInterface.GetShipmentsLsn() {
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+        String filterDocumentNumberStr = filterDocumentNumber.getText().toString().trim();
+        String filterStoreNameStr = filterStoreName.getText().toString().trim();
+        String filterDateFromStr = filterDateFrom.getText().toString().trim();
+        String filterDateToStr = filterDateFrom.getText().toString().trim();
+        api.postShipments(filterDateFromStr, filterDateToStr, "1", "0", filterDocumentNumberStr, filterStoreNameStr, new APIManager2Interface.PostShipmentsLsn() {
             @Override
             public void onStart() {
                 ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
             }
             @Override
-            public void onSuccess(List<Shipment> shipments) {
+            public void onSuccess(List<WarehouseShipment> shipments) {
                 ((MainActivity)getActivity()).toggleProgress(View.GONE);
                 mShipments.clear();
                 mShipments.addAll(shipments);
@@ -213,7 +216,7 @@ public class ShipmentFragment extends Fragment {
         }
 
         public void onDateSet(DatePicker view, int year, int month, int day) {
-            filterStartDate.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
+            filterDateFrom.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
         }
     }
 
@@ -229,7 +232,7 @@ public class ShipmentFragment extends Fragment {
         }
 
         public void onDateSet(DatePicker view, int year, int month, int day) {
-            filterEndDate.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
+            filterDateTo.setText(String.format("%02d", day) + "/" + String.format("%02d", month+1) + "/" + String.format("%04d", year));
         }
     }
 

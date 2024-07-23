@@ -18,6 +18,9 @@ import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.model.LocatorLine;
 import com.aimserve.erp.inventory.model.ProductLine;
 import com.aimserve.erp.inventory.model.StockTakeLine;
+import com.aimserve.erp.inventory.model.WarehouseProduct;
+import com.aimserve.erp.inventory.model.WarehouseShipmentLine;
+import com.aimserve.erp.inventory.model.WarehouseStockTakeLine;
 import com.aimserve.erp.inventory.ui.StockTakeDetailFragment;
 
 import java.util.HashMap;
@@ -27,14 +30,16 @@ import java.util.List;
 public class StocktakeDetailRecyclerAdapter extends InputTrackingRecyclerViewAdapter<StocktakeDetailRecyclerAdapter.ViewHolder> {
     private static final String TAG = "StockTakeDetailRecyclerAdapter";
     private StockTakeDetailFragment mContext;
-    private List<StockTakeLine> mStockTakeLines;
-    private HashMap<String, LocatorLine> mLocators;
-    private HashMap<String, ProductLine> mProducts;
+    private List<WarehouseStockTakeLine> mStockTakeLines;
+//    private HashMap<String, LocatorLine> mLocators;
+    private HashMap<String, WarehouseProduct> mProducts;
     private static int row_index = -1;
 
     public class ViewHolder extends RecyclerView.ViewHolder {
         private final FrameLayout recyclerLineItemFrameLayout;
-        private final TextView recyclerLineItemProductName, recyclerLineItemProductvalue, recyclerLineItemQty, recyclerLineItemLocator;
+        private final TextView recyclerLineItemProductName,
+//                recyclerLineItemProductvalue,
+                recyclerLineItemQty, recyclerLineItemLocator;
         private final Button recyclerLineItemButton;
 
         public ViewHolder(View v) {
@@ -68,7 +73,7 @@ public class StocktakeDetailRecyclerAdapter extends InputTrackingRecyclerViewAda
             });
             recyclerLineItemFrameLayout = v.findViewById(R.id.recyclerLineItemFrameLayout);
             recyclerLineItemProductName = v.findViewById(R.id.recyclerLineItemProductName);
-            recyclerLineItemProductvalue = v.findViewById(R.id.recyclerLineItemProductvalue);
+//            recyclerLineItemProductvalue = v.findViewById(R.id.recyclerLineItemProductvalue);
             recyclerLineItemQty = v.findViewById(R.id.recyclerLineItemQty);
             recyclerLineItemLocator = v.findViewById(R.id.recyclerLineItemLocator);
             recyclerLineItemButton = v.findViewById(R.id.recyclerLineItemButton);
@@ -82,9 +87,9 @@ public class StocktakeDetailRecyclerAdapter extends InputTrackingRecyclerViewAda
             return recyclerLineItemProductName;
         }
 
-        public TextView getRecyclerLineItemProductvalue() {
-            return recyclerLineItemProductvalue;
-        }
+//        public TextView getRecyclerLineItemProductvalue() {
+//            return recyclerLineItemProductvalue;
+//        }
 
         public TextView getRecyclerLineItemQty() {
             return recyclerLineItemQty;
@@ -99,12 +104,13 @@ public class StocktakeDetailRecyclerAdapter extends InputTrackingRecyclerViewAda
         }
     }
 
-    public StocktakeDetailRecyclerAdapter(StockTakeDetailFragment context, List<StockTakeLine> stockTakeLines,
-                                          HashMap<String, LocatorLine> locators, HashMap<String, ProductLine> products) {
+    public StocktakeDetailRecyclerAdapter(StockTakeDetailFragment context, List<WarehouseStockTakeLine> stockTakeLines,
+//                                          HashMap<String, LocatorLine> locators,
+                                          HashMap<String, WarehouseProduct> products) {
         super(context.getContext());
         mContext = context;
         this.mStockTakeLines = stockTakeLines;
-        mLocators = locators;
+//        mLocators = locators;
         mProducts = products;
     }
 
@@ -124,12 +130,11 @@ public class StocktakeDetailRecyclerAdapter extends InputTrackingRecyclerViewAda
             viewHolder.itemView.setBackgroundDrawable(selectedDrawable);
         }
         viewHolder.itemView.setSelected(isSelected);
-        StockTakeLine st = mStockTakeLines.get(position);
-        viewHolder.getRecyclerLineItemProductName().setText("名稱: " +
-                (mProducts.containsKey(st.getProductid().toString()) ? mProducts.get(st.getProductid().toString()).getProductname_cn() : st.getProductid().toString()));
-        viewHolder.getRecyclerLineItemProductvalue().setText("產品: " + (mProducts.containsKey(st.getProductid().toString()) ? mProducts.get(st.getProductid().toString()).getProductvalue() : ""));
-        viewHolder.getRecyclerLineItemQty().setText("數量: " + st.getScanqty());
-        viewHolder.getRecyclerLineItemLocator().setText("位置: " + mLocators.get(st.getLocatorid().toString()).getLocatorvalue());
+        WarehouseStockTakeLine st = mStockTakeLines.get(position);
+        viewHolder.getRecyclerLineItemProductName().setText("名稱: " + st.getProduct_Name());
+//        viewHolder.getRecyclerLineItemProductvalue().setText("產品: " + st.getProduct().getBarCode());
+        viewHolder.getRecyclerLineItemQty().setText("數量: " + st.getQuantityScanned());
+        viewHolder.getRecyclerLineItemLocator().setText("位置: " + st.getLocator().getNumber());
     }
 
     @Override
