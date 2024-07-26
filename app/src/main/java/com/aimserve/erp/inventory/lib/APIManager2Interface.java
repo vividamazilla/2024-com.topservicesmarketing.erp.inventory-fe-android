@@ -3,6 +3,7 @@ package com.aimserve.erp.inventory.lib;
 import android.content.Context;
 
 import com.aimserve.erp.inventory.model.UserTokenDto;
+import com.aimserve.erp.inventory.model.WarehouseLocator;
 import com.aimserve.erp.inventory.model.WarehouseMovement;
 import com.aimserve.erp.inventory.model.WarehouseProduct;
 import com.aimserve.erp.inventory.model.WarehouseReceipt;
@@ -26,6 +27,13 @@ public interface APIManager2Interface {
     interface GetProductLsn {
         void onStart();
         void onSuccess(List<WarehouseProduct> products);
+        void onFailure(int statusCode, String msg);
+    }
+
+    void getLocators(APIManager2Interface.GetLocatorLsn lsn);
+    interface GetLocatorLsn {
+        void onStart();
+        void onSuccess(List<WarehouseLocator> Locators);
         void onFailure(int statusCode, String msg);
     }
 

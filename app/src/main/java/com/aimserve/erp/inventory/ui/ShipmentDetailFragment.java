@@ -63,13 +63,14 @@ public class ShipmentDetailFragment extends Fragment {
     private String mShipmentReferenece;
     private List<WarehouseShipmentLine> mShipmentLines;
     private List<String> mShipmentLinesScanned;
-//    private HashMap<String, LocatorLine> mLocators;
+    private HashMap<String, WarehouseLocator> mLocators;
     private HashMap<String, WarehouseProduct> mProducts;
     private EditText shipmentDetailShipmentId, shipmentDetailStoreName, shipmentDetailDate;
     private TextView shipmentDetailCompleted;
     private Button buttonScan;
     private AlertDialog alertDialog;
     private Integer scannedCnt = 0, locatorId = 0;
+    private String locatorNumber;
     private String scannedTxt, qtyTxt;
     private boolean supressEdit = false;
 
@@ -169,21 +170,23 @@ public class ShipmentDetailFragment extends Fragment {
     private void initDataset() {
         mShipmentLines = new ArrayList<>();
         mShipmentLinesScanned = new ArrayList<>();
-//        mLocators = new HashMap<>();
+        mLocators = new HashMap<>();
         SharedPreferences sharedPreferences = getActivity().getSharedPreferences(AppConstants.APP_SHAREDPREF, getActivity().MODE_PRIVATE);
-//        String j = sharedPreferences.getString(AppConstants.APP_SHAREDPREF_LOCATORS_JSON, "[]");
-//        try {
-//            List<LocatorLine> _locators = new ObjectMapper().readValue(j, new TypeReference<List<LocatorLine>>(){});
-//            for (LocatorLine locator: _locators) {
+        String j = sharedPreferences.getString(AppConstants.APP_SHAREDPREF_LOCATORS_JSON, "[]");
+        try {
+            List<WarehouseLocator> _locators = new ObjectMapper().readValue(j, new TypeReference<List<WarehouseLocator>>(){});
+            for (WarehouseLocator locator: _locators) {
 //                mLocators.put(locator.getLocatorvalue(), locator);
 //                mLocators.put(locator.getLocatorid().toString(), locator);
-//            }
-//        } catch (IOException e) {
-//            ((MainActivity)getActivity()).toggleDialog(e.getLocalizedMessage(), false);
-//            e.printStackTrace();
-//        }
+                mLocators.put(locator.getNumber(), locator);
+                System.out.println(mLocators);
+            }
+        } catch (IOException e) {
+            ((MainActivity)getActivity()).toggleDialog(e.getLocalizedMessage(), false);
+            e.printStackTrace();
+        }
         mProducts = new HashMap<>();
-        String j = sharedPreferences.getString(AppConstants.APP_SHAREDPREF_PRODUCTS_JSON, "[]");
+        j = sharedPreferences.getString(AppConstants.APP_SHAREDPREF_PRODUCTS_JSON, "[]");
         try {
             List<WarehouseProduct> _products = new ObjectMapper().readValue(j, new TypeReference<List<WarehouseProduct>>(){});
             for (WarehouseProduct product: _products) {
@@ -238,7 +241,7 @@ public class ShipmentDetailFragment extends Fragment {
             @Override
             public void onSuccess() {
                 ShipmentFragment sf = (ShipmentFragment) getActivity().getSupportFragmentManager().findFragmentByTag("ShipmentFragment");
-                sf.getDateset();
+                sf.getDataset();
                 ((MainActivity)getActivity()).toggleProgress(View.GONE);
                 ((MainActivity)getActivity()).toggleDialog("完成", true);
                 getActivity().getSupportFragmentManager().popBackStackImmediate();
@@ -282,6 +285,7 @@ public class ShipmentDetailFragment extends Fragment {
 
     public void toggleEdit(WarehouseShipmentLine line, boolean isAdd) {
         locatorId = line.getLocator().getId();
+        locatorNumber = line.getLocator().getNumber();
         AlertDialog.Builder ud = new AlertDialog.Builder(getActivity());
         ud.setTitle(isAdd ? "新建明細" : "修改明細");
         View inflated = getLayoutInflater().inflate(R.layout.layout_update_popup, null);
@@ -296,81 +300,65 @@ public class ShipmentDetailFragment extends Fragment {
         final EditText locatorValue = inflated.findViewById(R.id.updateDialogLocatortValue);
         // show the number or name? "number": "10020504", "name": "MC10-ST02-R06-L04"
         if (line.getLocator().getId().intValue() != 0) locatorValue.setText(line.getLocator().getNumber());
-//            locatorValue.setText(mLocators.get(line.getLocatorid().toString()).getLocatorvalue());
-//        locatorValue.setOnKeyListener((view1, keyCode, event) -> {
-//            if(keyCode == KeyEvent.KEYCODE_DEL && event.getAction() == KeyEvent.ACTION_DOWN){
-//                supressEdit = true;
-//                locatorId = 0;
-//                locatorValue.setText("");
-//                supressEdit = false;
-//            }
-//            if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
-//                if (isAdd) {
-//                    for (WarehouseShipmentLine l: mShipmentLines) {
-//                        if (l.getLocator().getId().intValue() == line.getLocator().getId().intValue()
-//                                && l.getProduct().getId().intValue() == line.getProduct().getId().intValue()) {
-//                            if (l != line) ((MainActivity)getActivity()).toggleDialog("目標位置已有該產品，無法新建", false);
-////                            if (!l.equals(line)) ((MainActivity)getActivity()).toggleDialog("目標位置已有該產品，無法新建", false);
-//                            return true;
-//                        }
-//                    }
-//                }
-//                if (locatorId != 0) {
-//                    // To be altered: how to set up the locator of a receiptLine? Provide an object or an int?
-//                    WarehouseLocator newLocator = new WarehouseLocator();
-//                    newLocator.setId(locatorId);
-//                    line.setLocator(newLocator);
-//                    locatorValue.setText(""); // To be added, don't have information of locators at local
-//                } else {
-//                    ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
-//                    return true;
-//                }
-//                qtyTxt = qty.getText().toString();
-//                line.setQuantityScanned(Integer.parseInt(qtyTxt));
-//                if (isAdd) {
-//                    mShipmentLines.add(line);
-//                }
-//                mAdapter.notifyDataSetChanged();
-//            }
-//            return false;
-//        });
-//        locatorValue.addTextChangedListener(new TextWatcher() {
-//            @Override
-//            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-//            }
-//            @Override
-//            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-//            }
-//            @Override
-//            public void afterTextChanged(Editable editable) {
-//                if (supressEdit) return;
-////                locatorId = 0;
-//                String locatorIdStr = editable.toString().replaceAll("\r", "").replaceAll("\n", "");
-////                if (locatorIdStr.length() != 0) {
-////                    try {
-////                        Integer.parseInt(locatorIdStr);
-////                    } catch (NumberFormatException e) {
-////                        return;
-////                    }
-////                    if (mLocators.containsKey(locatorIdStr)) {
-////                        locatorId =  mLocators.get(locatorIdStr).getLocatorid();
-////                        supressEdit = true;
-////                        locatorValue.setText(mLocators.get(locatorIdStr).getLocatorvalue());
-////                        supressEdit = false;
-////                        alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus();
-////                    }
-////                } else {
-////                    ((MainActivity)getActivity()).toggleDialog("位置輸入錯誤", false);
-////                    locatorId = 0;
-////                    locatorValue.setText(mLocators.get(line.getLocatorid().toString()).getLocatorvalue());
-////                }
-//            }
-//        });
-        ud.setNegativeButton("確認", new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface dialog, int whichButton) {
+        locatorValue.setOnKeyListener((view1, keyCode, event) -> {
+            if(keyCode == KeyEvent.KEYCODE_DEL && event.getAction() == KeyEvent.ACTION_DOWN){
+                supressEdit = true;
+                locatorId = 0;
+                locatorValue.setText("");
+                supressEdit = false;
+            }
+            if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
                 if (isAdd) {
                     for (WarehouseShipmentLine l: mShipmentLines) {
                         if (l.getLocator().getId().intValue() == line.getLocator().getId().intValue()
+                                && l.getProduct().getId().intValue() == line.getProduct().getId().intValue()) {
+                            if (l != line) ((MainActivity)getActivity()).toggleDialog("目標位置已有該產品，無法新建", false);
+                            return true;
+                        }
+                    }
+                }
+                if (locatorId != 0) {
+                    line.setLocator(mLocators.get(locatorNumber));
+                    locatorValue.setText(locatorNumber);
+                } else {
+                    ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
+                    return true;
+                }
+                qtyTxt = qty.getText().toString();
+                line.setQuantityScanned(Integer.parseInt(qtyTxt));
+                if (isAdd) {
+                    mShipmentLines.add(line);
+                }
+                mAdapter.notifyDataSetChanged();
+            }
+            return false;
+        });
+        ud.setNegativeButton("確認", new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface dialog, int whichButton) {
+
+                if (supressEdit) return;
+                locatorId = 0;
+//                locatorNumber = editable.toString().replaceAll("\r", "").replaceAll("\n", "");
+                locatorNumber = locatorValue.getText().toString();
+                if (locatorNumber.length() != 0) {
+                    if (mLocators.containsKey(locatorNumber)) {
+                        locatorId =  mLocators.get(locatorNumber).getId();
+                        supressEdit = true;
+                        locatorValue.setText(mLocators.get(locatorNumber).getNumber());
+                        supressEdit = false;
+                        alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus();
+                    }
+                } else {
+                    ((MainActivity)getActivity()).toggleDialog("位置輸入錯誤", false);
+                    locatorId = 0;
+                    locatorNumber = "";
+//                    locatorValue.setText(mLocators.get(line.getLocatorid().toString()).getLocatorvalue());
+                    locatorValue.setText("");
+                }
+
+                if (isAdd) {
+                    for (WarehouseShipmentLine l: mShipmentLines) {
+                        if (Integer.parseInt(l.getLocator().getNumber()) == Integer.parseInt(locatorValue.getText().toString())
                                 && l.getProduct().getId().intValue() == line.getProduct().getId().intValue()) {
                             if (l != line) ((MainActivity)getActivity()).toggleDialog("目標位置已有該產品，無法新建", false);
                             return;
@@ -378,12 +366,8 @@ public class ShipmentDetailFragment extends Fragment {
                     }
                 }
                 if (locatorId != 0) {
-                    // To be altered: how to set up the locator of a receiptLine? Provide an object or an int?
-                    WarehouseLocator newLocator = new WarehouseLocator();
-                    newLocator.setId(locatorId);
-                    newLocator.setNumber(locatorValue.getText().toString());
-                    line.setLocator(newLocator);
-                    locatorValue.setText(""); // To be added, don't have information of locators at local
+                    line.setLocator(mLocators.get(locatorNumber));
+                    locatorValue.setText(locatorNumber);
                 } else {
                     ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
                     return;
@@ -398,12 +382,32 @@ public class ShipmentDetailFragment extends Fragment {
         });
         ud.setPositiveButton("取消", (dialog1, whichButton1) -> dialog1.cancel());
         if (!isAdd) ud.setNeutralButton("新建", (dialog1, whichButton) -> {
+
+            if (supressEdit) return;
+            locatorId = 0;
+//                locatorNumber = editable.toString().replaceAll("\r", "").replaceAll("\n", "");
+            locatorNumber = locatorValue.getText().toString();
+            if (locatorNumber.length() != 0) {
+                if (mLocators.containsKey(locatorNumber)) {
+                    locatorId =  mLocators.get(locatorNumber).getId();
+                    supressEdit = true;
+                    locatorValue.setText(mLocators.get(locatorNumber).getNumber());
+                    supressEdit = false;
+                    alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus();
+                }
+            } else {
+                ((MainActivity)getActivity()).toggleDialog("位置輸入錯誤", false);
+                locatorId = 0;
+                locatorNumber = "";
+//                    locatorValue.setText(mLocators.get(line.getLocatorid().toString()).getLocatorvalue());
+                locatorValue.setText("");
+            }
+
             if (locatorId != 0) {
-                // To be altered: how to set up the locator of a receiptLine? Provide an object or an int?
-                WarehouseLocator newLocator = new WarehouseLocator();
-                newLocator.setId(locatorId);
-                line.setLocator(newLocator);
-                locatorValue.setText(""); // To be added, don't have information of locators at local
+//                // To be altered: how to set up the locator of a receiptLine? Provide an object or an int?
+//                newLocator.setId(locatorId);
+//                newLocator.setNumber(locatorValue.getText().toString());
+////                locatorValue.setText(""); // To be added, don't have information of locators at local
             } else {
                 ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
                 return;
@@ -412,29 +416,16 @@ public class ShipmentDetailFragment extends Fragment {
             line.setQuantityScanned(Integer.parseInt(qtyTxt));
             mAdapter.notifyDataSetChanged();
             dialog1.cancel();
-//            ShipmentLine newLine = new ShipmentLine();
-//            newLine.setExpectedqty(0);
-//            newLine.setProductvalue(line.getProductvalue());
-//            newLine.setProductname(line.getProductname());
-//            newLine.setLocatorid(0);
-//            newLine.setProductid(line.getProductid());
-//            newLine.setLineno(line.getLineno());
-//            newLine.setSolineid(0);
-//            newLine.setShipmentlineid(0);
-//            newLine.setScanqty(0);
-//            toggleEdit(newLine, true);
             WarehouseShipmentLine newLine = new WarehouseShipmentLine();
             newLine.setQuantityExcepted(0);
             newLine.setProduct(line.getProduct());
             newLine.setProduct_Name(line.getProduct_Name());
-            newLine.setLocator(line.getLocator());
+            newLine.setLocator(mLocators.get(locatorNumber));
             newLine.setShipment(line.getShipment());
             newLine.setQuantityScanned(0);
             newLine.setLineNumber(line.getLineNumber());
             // To be added
-
             toggleEdit(newLine, true);
-
         });
         alertDialog = ud.show();
     }

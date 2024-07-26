@@ -9,6 +9,7 @@ import android.util.Log;
 import com.aimserve.erp.inventory.constants.AppConstants;
 import com.aimserve.erp.inventory.model.TsmXExceptionTinyDto;
 import com.aimserve.erp.inventory.model.UserTokenDto;
+import com.aimserve.erp.inventory.model.WarehouseLocator;
 import com.aimserve.erp.inventory.model.WarehouseMovement;
 import com.aimserve.erp.inventory.model.WarehouseProduct;
 import com.aimserve.erp.inventory.model.WarehouseReceipt;
@@ -58,7 +59,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     // POST /oauth/token (Password)
     public void postLogin(String username, String password, APIManager2Interface.PostLoginLsn lsn) {
         String URL = "/oauth/token";
-        getClient().setBasicAuth(username, password);
+//        getClient().setBasicAuth(username, password);
         getClient().addHeader("Authorization", "Basic MjYxMTJhZGItZGU2Yy00OTQ5LTk5YTItYWJhMGIzY2RhMDQwOjRlZGZlMGRkLWY4NmQtNGUzMi1hMmM3LTViMWU2ZDQ3NTQ3Zg==");
 //        String base64EncodedCredentials = "Basic " + Base64.encodeToString(
 //                (username + ":" + password).getBytes(),
@@ -120,7 +121,7 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
             public void onSuccess(int statusCode, Header[] headers, String responseString) {
                 debug(statusCode, headers, responseString);
                 ObjectMapper mapper = new ObjectMapper();
-                Log.d("Tree", "getProduct" + responseString);
+                Log.d("Tree", "getProducts" + responseString);
                 try {
                     if(statusCode != 200){
                         TsmXExceptionTinyDto xEx = mapper.readValue(responseString, TsmXExceptionTinyDto.class);
@@ -131,6 +132,45 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
                     List<WarehouseProduct> products = mapper.readValue(responseString, new TypeReference<List<WarehouseProduct>>(){});
                     Log.d("Tree", "getProducts success");
                     lsn.onSuccess(products);
+
+                } catch (IOException e) {
+                    lsn.onFailure(0, e.getLocalizedMessage());
+                    e.printStackTrace();
+                }
+            }
+            @Override
+            public void onFailure(int statusCode, Header[] headers, String responseString, Throwable e) {
+                debug(statusCode, headers, responseString, e);
+            }
+        });
+    }
+
+    @Override
+    // GET /stock/locators
+    public void getLocators(APIManager2Interface.GetLocatorLsn lsn){
+        String URL = "/stock/locators";
+//        URL += (keyword != null? keyword : "");
+        getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
+        getClient().get(this.getBaseURL()+URL, new TextHttpResponseHandler() {
+            @Override
+            public void onStart() {
+                lsn.onStart();
+            }
+            @Override
+            public void onSuccess(int statusCode, Header[] headers, String responseString) {
+                debug(statusCode, headers, responseString);
+                ObjectMapper mapper = new ObjectMapper();
+                Log.d("Tree", "getLocators" + responseString);
+                try {
+                    if(statusCode != 200){
+                        TsmXExceptionTinyDto xEx = mapper.readValue(responseString, TsmXExceptionTinyDto.class);
+                        lsn.onFailure(statusCode, xEx.getMessage());
+                        return;
+                    }
+
+                    List<WarehouseLocator> locators = mapper.readValue(responseString, new TypeReference<List<WarehouseLocator>>(){});
+                    Log.d("Tree", "getLocators success");
+                    lsn.onSuccess(locators);
 
                 } catch (IOException e) {
                     lsn.onFailure(0, e.getLocalizedMessage());

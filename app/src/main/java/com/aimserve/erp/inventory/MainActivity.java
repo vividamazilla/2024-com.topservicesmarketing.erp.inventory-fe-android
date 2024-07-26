@@ -25,6 +25,7 @@ import com.aimserve.erp.inventory.lib.APIManagerImpl;
 import com.aimserve.erp.inventory.lib.APIManagerInterface;
 import com.aimserve.erp.inventory.model.LocatorLine;
 import com.aimserve.erp.inventory.model.ProductLine;
+import com.aimserve.erp.inventory.model.WarehouseLocator;
 import com.aimserve.erp.inventory.model.WarehouseProduct;
 import com.aimserve.erp.inventory.ui.HomeFragment;
 import com.aimserve.erp.inventory.ui.MovementDetailFragment;
@@ -337,6 +338,34 @@ public class MainActivity extends AppCompatActivity {
                 SharedPreferences.Editor edit = sharedPreferences.edit();
                 try {
                     edit.putString(AppConstants.APP_SHAREDPREF_PRODUCTS_JSON, new ObjectMapper().writeValueAsString(products));
+                    edit.commit();
+                } catch (JsonProcessingException e) {
+                    toggleDialog(e.getLocalizedMessage(), false);
+                    e.printStackTrace();
+                }
+                onCreateGetLocators();
+            }
+            @Override
+            public void onFailure(int statusCode, String msg) {
+                progressLayout.setVisibility(View.VISIBLE);
+                toggleDialog(msg, false);
+            }
+        });
+    }
+
+    private void onCreateGetLocators() {
+        api.getLocators(new APIManager2Interface.GetLocatorLsn() {
+            @Override
+            public void onStart() {
+                progressLayout.setVisibility(View.VISIBLE);
+            }
+            @Override
+            public void onSuccess(List<WarehouseLocator> locators) {
+                progressLayout.setVisibility(View.VISIBLE);
+                SharedPreferences sharedPreferences = getSharedPreferences(AppConstants.APP_SHAREDPREF, MODE_PRIVATE);
+                SharedPreferences.Editor edit = sharedPreferences.edit();
+                try {
+                    edit.putString(AppConstants.APP_SHAREDPREF_LOCATORS_JSON, new ObjectMapper().writeValueAsString(locators));
                     edit.commit();
                 } catch (JsonProcessingException e) {
                     toggleDialog(e.getLocalizedMessage(), false);

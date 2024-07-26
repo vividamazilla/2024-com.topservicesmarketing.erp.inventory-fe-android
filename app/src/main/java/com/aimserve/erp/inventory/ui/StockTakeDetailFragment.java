@@ -30,6 +30,7 @@ import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentStocktakeDetailBinding;
 import com.aimserve.erp.inventory.lib.APIManager2Impl;
 import com.aimserve.erp.inventory.lib.APIManager2Interface;
+import com.aimserve.erp.inventory.model.WarehouseLocator;
 import com.aimserve.erp.inventory.model.WarehouseProduct;
 import com.aimserve.erp.inventory.model.WarehouseStockTake;
 import com.aimserve.erp.inventory.model.WarehouseStockTakeLine;
@@ -50,7 +51,7 @@ public class StockTakeDetailFragment extends Fragment {
     private String mStockTakeReference;
     private WarehouseStockTake mStockTake;
     private List<WarehouseStockTakeLine> mStockTakeLines;
-//    private HashMap<String, LocatorLine> mLocators;
+    private HashMap<String, WarehouseLocator> mLocators;
     private HashMap<String, WarehouseProduct> mProducts;
     private EditText stockTakeDetailDocumentNumber, stockTakeDetailCurrentLocatorValue, stockTakeDetailDate;
     private TextView stockTakeDetailCompleted;
@@ -58,6 +59,7 @@ public class StockTakeDetailFragment extends Fragment {
     private AlertDialog alertDialog;
     private Integer scannedCnt = 0, locatorId = 0;
     private Integer dialogEditLocatorId = 0, currentLocatorId = 0;
+    private String locatorNumber;
     private String scannedTxt, qtyTxt;
     private boolean supressEdit = false;
     private boolean supressDialog = false;
@@ -221,26 +223,27 @@ public class StockTakeDetailFragment extends Fragment {
 
     private void initDataset() {
         mStockTakeLines = new ArrayList<>();
-//        mLocators = new HashMap<>();
+        mLocators = new HashMap<>();
         SharedPreferences sharedPreferences = getActivity().getSharedPreferences(AppConstants.APP_SHAREDPREF, getActivity().MODE_PRIVATE);
         String j = sharedPreferences.getString(AppConstants.APP_SHAREDPREF_LOCATORS_JSON, "[]");
-//        try {
-//            List<LocatorLine> _locators = new ObjectMapper().readValue(j, new TypeReference<List<LocatorLine>>(){});
-//            for (LocatorLine locator: _locators) {
+        try {
+            List<WarehouseLocator> _locators = new ObjectMapper().readValue(j, new TypeReference<List<WarehouseLocator>>(){});
+            for (WarehouseLocator locator: _locators) {
 //                mLocators.put(locator.getLocatorvalue(), locator);
-//                mLocators.put(locator.getLocatorid().toString(), locator);
-//            }
-//        } catch (IOException e) {
-//            ((MainActivity)getActivity()).toggleDialog(e.getLocalizedMessage(), false);
-//            e.printStackTrace();
-//        }
+                mLocators.put(locator.getId().toString(), locator);
+                mLocators.put(locator.getNumber(), locator);
+            }
+        } catch (IOException e) {
+            ((MainActivity)getActivity()).toggleDialog(e.getLocalizedMessage(), false);
+            e.printStackTrace();
+        }
         mProducts = new HashMap<>();
         j = sharedPreferences.getString(AppConstants.APP_SHAREDPREF_PRODUCTS_JSON, "[]");
         try {
             List<WarehouseProduct> _products = new ObjectMapper().readValue(j, new TypeReference<List<WarehouseProduct>>(){});
             for (WarehouseProduct product: _products) {
 //                mProducts.put(product.getProductvalue(), product);
-//                mProducts.put(product.getProductid().toString(), product);
+                mProducts.put(product.getId().toString(), product);
             mProducts.put(product.getBarCode(), product);
             }
         } catch (IOException e) {
@@ -346,6 +349,7 @@ public class StockTakeDetailFragment extends Fragment {
 
     public void toggleEdit(WarehouseStockTakeLine line) {
         locatorId = line.getLocator().getId();
+        locatorNumber = mLocators.get(locatorId.toString()).getNumber();
         AlertDialog.Builder ud = new AlertDialog.Builder(getActivity());
         ud.setTitle("修改明細");
         View inflated = getLayoutInflater().inflate(R.layout.layout_update_popup_smuggled, null);
@@ -357,26 +361,44 @@ public class StockTakeDetailFragment extends Fragment {
         qty.setText(line.getQuantityScanned().toString());
         final EditText locatorValue = inflated.findViewById(R.id.updateDialogLocatortValue);
         locatorValue.setText(line.getLocator().getNumber().toString());
-//        locatorValue.setOnKeyListener((view1, keyCode, event) -> {
-//            if(keyCode == KeyEvent.KEYCODE_DEL && event.getAction() == KeyEvent.ACTION_DOWN){
-//                supressEdit = true;
-//                locatorId = 0;
-//                locatorValue.setText("");
-//                supressEdit = false;
-//            }
-//            if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
-//                if (locatorId != 0) {
-//                    line.setLocatorid(locatorId);
-//                } else {
-//                    ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
-//                    return true;
-//                }
-//                qtyTxt = qty.getText().toString();
-//                line.setScanqty(Integer.parseInt(qtyTxt));
-//                mAdapter.notifyDataSetChanged();
-//            }
-//            return false;
-//        });
+        locatorValue.setOnKeyListener((view1, keyCode, event) -> {
+            if(keyCode == KeyEvent.KEYCODE_DEL && event.getAction() == KeyEvent.ACTION_DOWN){
+                supressEdit = true;
+                locatorId = 0;
+                locatorValue.setText("");
+                supressEdit = false;
+            }
+            if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
+
+                locatorId = 0;
+                locatorNumber = locatorValue.getText().toString();
+                if (locatorNumber.length() != 0) {
+                    if (mLocators.containsKey(locatorNumber)) {
+                        locatorId =  mLocators.get(locatorNumber).getId();
+                        supressEdit = true;
+                        locatorValue.setText(mLocators.get(locatorNumber).getNumber());
+                        supressEdit = false;
+                        alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus();
+                    }
+                } else {
+                    ((MainActivity)getActivity()).toggleDialog("位置輸入錯誤", false);
+                    dialogEditLocatorId = 0;
+                    locatorNumber = "";
+                    return true;
+                }
+
+                if (locatorId != 0) {
+                    line.setLocator(mLocators.get(locatorId.toString()));
+                } else {
+                    ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
+                    return true;
+                }
+                qtyTxt = qty.getText().toString();
+                line.setQuantityScanned(Integer.parseInt(qtyTxt));
+                mAdapter.notifyDataSetChanged();
+            }
+            return false;
+        });
 //        locatorValue.addTextChangedListener(new TextWatcher() {
 //            @Override
 //            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
@@ -404,8 +426,27 @@ public class StockTakeDetailFragment extends Fragment {
 //        });
         ud.setNegativeButton("確認", new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int whichButton) {
+
+                if (supressEdit) return;
+                locatorId = 0;
+                locatorNumber = locatorValue.getText().toString();
+                if (locatorNumber.length() != 0) {
+                    if (mLocators.containsKey(locatorNumber)) {
+                        locatorId = mLocators.get(locatorNumber).getId();
+                        supressEdit = true;
+                        locatorValue.setText(mLocators.get(locatorNumber).getNumber());
+                        supressEdit = false;
+                        alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus();
+                    }
+                } else {
+                    ((MainActivity)getActivity()).toggleDialog("位置輸入錯誤", false);
+                    locatorId = 0;
+                    locatorNumber = "";
+                    return;
+                }
+
                 if (locatorId != 0) {
-//                    line.setLocatorid(locatorId);
+                    line.setLocator(mLocators.get(locatorNumber));
                 } else {
                     ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
                     return;

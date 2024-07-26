@@ -136,7 +136,7 @@ public class ShipmentFragment extends Fragment {
         actionFilter.setOnClickListener(view -> {
             InputMethodManager imm = (InputMethodManager)getActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-            getDateset();
+            getDataset();
         });
         filterDocumentNumber = binding.filterDocId;
         filterStoreName = binding.filterVendor;
@@ -156,7 +156,7 @@ public class ShipmentFragment extends Fragment {
             filterStoreName.getText().clear();
             filterDateFrom.getText().clear();
             filterDateTo.getText().clear();
-            getDateset();
+            getDataset();
         });
         recyclerView.addItemDecoration(new DividerItemDecoration(getContext(), DividerItemDecoration.VERTICAL));
         int scrollPosition = 0;
@@ -166,7 +166,7 @@ public class ShipmentFragment extends Fragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         recyclerView.scrollToPosition(scrollPosition);
         initDataset();
-        getDateset();
+        getDataset();
         mAdapter = new ShipmentRecyclerAdapter(getActivity(), mShipments);
         recyclerView.setAdapter(mAdapter);
 
@@ -177,7 +177,7 @@ public class ShipmentFragment extends Fragment {
         mShipments = new ArrayList<>();
     }
 
-    public void getDateset() {
+    public void getDataset() {
         APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
         String filterDocumentNumberStr = filterDocumentNumber.getText().toString().trim();
         String filterStoreNameStr = filterStoreName.getText().toString().trim();
