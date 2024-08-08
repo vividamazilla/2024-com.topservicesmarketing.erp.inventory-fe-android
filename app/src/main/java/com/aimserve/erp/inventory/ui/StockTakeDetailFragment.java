@@ -317,35 +317,32 @@ public class StockTakeDetailFragment extends Fragment {
         });
     }
 
-//    public void submitDateset() {
-//        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
-//        try {
-//            mStockTake.setLines(mStockTakeLines);
-//            api.postStockTake(mStockTake, new APIManagerInterface.PostStockTakeLsn() {
-//                @Override
-//                public void onStart() {
-//                    ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
-//                }
-//                @Override
-//                public void onSuccess() {
-//                    StockTakeFragment stf = (StockTakeFragment) getActivity().getSupportFragmentManager().findFragmentByTag("StockTakeFragment");
-//                    stf.getDateset(null);
-//                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
-////                    ((MainActivity)getActivity()).toggleDialog("完成", true);
-//                    getActivity().getSupportFragmentManager().popBackStackImmediate();
-//                }
-//                @Override
-//                public void onFailure(int statusCode, String msg) {
-//                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
-//                    ((MainActivity)getActivity()).toggleDialog(msg, false);
-//                }
-//            });
-//        } catch (JsonProcessingException e) {
-//            e.printStackTrace();
-//            ((MainActivity)getActivity()).toggleDialog("Exception", false);
-//            Toast.makeText(getActivity(), "Exception", Toast.LENGTH_LONG).show();
-//        }
-//    }
+    public void submitDataset() {
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+
+        mStockTake.setLines(mStockTakeLines);
+        api.updateStockTake(mStockTake, new APIManager2Interface.UpdateStockTakeLsn() {
+            @Override
+            public void onStart() {
+                ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
+            }
+            @Override
+            public void onSuccess() {
+                StockTakeFragment stf = (StockTakeFragment) getActivity().getSupportFragmentManager().findFragmentByTag("StockTakeFragment");
+                stf.getDataset(null);
+                ((MainActivity)getActivity()).toggleProgress(View.GONE);
+                completeDataset();
+//                    ((MainActivity)getActivity()).toggleDialog("完成", true);
+//                getActivity().getSupportFragmentManager().popBackStackImmediate();
+            }
+            @Override
+            public void onFailure(int statusCode, String msg) {
+                ((MainActivity)getActivity()).toggleProgress(View.GONE);
+                ((MainActivity)getActivity()).toggleDialog(msg, false);
+            }
+        });
+
+    }
 
     public void toggleEdit(WarehouseStockTakeLine line) {
         locatorId = line.getLocator().getId();

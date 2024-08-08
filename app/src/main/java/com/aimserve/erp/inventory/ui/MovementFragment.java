@@ -35,11 +35,7 @@ import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentMovementBinding;
 import com.aimserve.erp.inventory.lib.APIManager2Impl;
 import com.aimserve.erp.inventory.lib.APIManager2Interface;
-import com.aimserve.erp.inventory.lib.APIManagerImpl;
-import com.aimserve.erp.inventory.lib.APIManagerInterface;
-import com.aimserve.erp.inventory.model.Movement;
 import com.aimserve.erp.inventory.model.WarehouseMovement;
-import com.aimserve.erp.inventory.model.WarehouseReceiptLine;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

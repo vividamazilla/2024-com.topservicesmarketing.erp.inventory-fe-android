@@ -1,6 +1,5 @@
 package com.aimserve.erp.inventory.adapter;
 
-import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.view.KeyEvent;
@@ -15,16 +14,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.constants.KeyConstants;
-import com.aimserve.erp.inventory.model.LocatorLine;
-import com.aimserve.erp.inventory.model.ProductLine;
-import com.aimserve.erp.inventory.model.ShipmentLine;
 import com.aimserve.erp.inventory.model.WarehouseProduct;
 import com.aimserve.erp.inventory.model.WarehouseShipmentLine;
 import com.aimserve.erp.inventory.ui.ShipmentDetailFragment;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 
 //public class ShipmentDetailRecyclerAdapter extends RecyclerView.Adapter<ShipmentDetailRecyclerAdapter.ViewHolder> {
 public class ShipmentDetailRecyclerAdapter extends InputTrackingRecyclerViewAdapter<ShipmentDetailRecyclerAdapter.ViewHolder> {

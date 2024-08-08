@@ -34,9 +34,6 @@ import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentShipmentBinding;
 import com.aimserve.erp.inventory.lib.APIManager2Impl;
 import com.aimserve.erp.inventory.lib.APIManager2Interface;
-import com.aimserve.erp.inventory.lib.APIManagerImpl;
-import com.aimserve.erp.inventory.lib.APIManagerInterface;
-import com.aimserve.erp.inventory.model.Shipment;
 import com.aimserve.erp.inventory.model.WarehouseShipment;
 
 import java.util.ArrayList;

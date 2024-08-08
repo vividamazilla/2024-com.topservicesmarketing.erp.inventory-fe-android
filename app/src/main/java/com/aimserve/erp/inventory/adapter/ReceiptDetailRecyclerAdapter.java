@@ -15,9 +15,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.constants.KeyConstants;
-import com.aimserve.erp.inventory.model.LocatorLine;
-import com.aimserve.erp.inventory.model.ProductLine;
-import com.aimserve.erp.inventory.model.ReceiptLine;
 import com.aimserve.erp.inventory.model.WarehouseProduct;
 import com.aimserve.erp.inventory.model.WarehouseReceiptLine;
 import com.aimserve.erp.inventory.ui.ReceiptDetailFragment;

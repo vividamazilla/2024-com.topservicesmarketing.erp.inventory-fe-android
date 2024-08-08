@@ -51,6 +51,13 @@ public interface APIManager2Interface {
         void onFailure(int statusCode, String msg);
     }
 
+    void updateReceipt(WarehouseReceipt receipt, APIManager2Interface.UpdateReceiptLsn lsn);
+    interface UpdateReceiptLsn {
+        void onStart();
+        void onSuccess();
+        void onFailure(int statusCode, String msg);
+    }
+
     void completeReceipt(String reference, APIManager2Interface.CompleteReceiptLsn lsn);
     interface CompleteReceiptLsn{
         void onStart();
@@ -69,6 +76,13 @@ public interface APIManager2Interface {
     interface GetShipmentLinesLsn {
         void onStart();
         void onSuccess(List<WarehouseShipmentLine> lines);
+        void onFailure(int statusCode, String msg);
+    }
+
+    void updateShipment(WarehouseShipment shipment, APIManager2Interface.UpdateShipmentLsn lsn);
+    interface UpdateShipmentLsn {
+        void onStart();
+        void onSuccess();
         void onFailure(int statusCode, String msg);
     }
 
@@ -100,6 +114,13 @@ public interface APIManager2Interface {
         void onFailure(int statusCode, String msg);
     }
 
+    void updateMovement(WarehouseMovement movement, APIManager2Interface.UpdateMovementLsn lsn);
+    interface UpdateMovementLsn {
+        void onStart();
+        void onSuccess();
+        void onFailure(int statusCode, String msg);
+    }
+
     void completeMovement(String reference, APIManager2Interface.CompleteMovementLsn lsn);
     interface CompleteMovementLsn{
         void onStart();
@@ -125,6 +146,13 @@ public interface APIManager2Interface {
     interface GetStockTakeLinesLsn {
         void onStart();
         void onSuccess(List<WarehouseStockTakeLine> lines);
+        void onFailure(int statusCode, String msg);
+    }
+
+    void updateStockTake(WarehouseStockTake shipment, APIManager2Interface.UpdateStockTakeLsn lsn);
+    interface UpdateStockTakeLsn {
+        void onStart();
+        void onSuccess();
         void onFailure(int statusCode, String msg);
     }
 

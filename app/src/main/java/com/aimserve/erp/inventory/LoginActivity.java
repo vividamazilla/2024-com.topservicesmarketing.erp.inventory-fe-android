@@ -1,6 +1,5 @@
 package com.aimserve.erp.inventory;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
@@ -10,7 +9,6 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -19,9 +17,6 @@ import android.widget.Toast;
 import com.aimserve.erp.inventory.constants.AppConstants;
 import com.aimserve.erp.inventory.lib.APIManager2Impl;
 import com.aimserve.erp.inventory.lib.APIManager2Interface;
-import com.aimserve.erp.inventory.lib.APIManagerImpl;
-import com.aimserve.erp.inventory.lib.APIManagerInterface;
-import com.aimserve.erp.inventory.model.User2Token;
 import com.aimserve.erp.inventory.model.UserTokenDto;
 
 public class LoginActivity extends AppCompatActivity {

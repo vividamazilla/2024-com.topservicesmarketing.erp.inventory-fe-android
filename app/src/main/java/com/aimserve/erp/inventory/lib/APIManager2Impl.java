@@ -213,14 +213,14 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
                 public void onSuccess(int statusCode, Header[] headers, String responseString) {
                     debug(statusCode, headers, responseString);
                     ObjectMapper mapper = new ObjectMapper();
-                    Log.d("Tree", "postReceipt" + responseString);
+                    Log.d("Tree", "postReceipts" + responseString);
                     try {
                         if (statusCode != 200){
                             TsmXExceptionTinyDto xEx = mapper.readValue(responseString, TsmXExceptionTinyDto.class);
                             lsn.onFailure(statusCode, xEx.getMessage());
                         }
                         List<WarehouseReceipt> receipts = mapper.readValue(responseString, new TypeReference<List<WarehouseReceipt>>(){});
-                        Log.d("Tree", "postReceipt success");
+                        Log.d("Tree", "postReceipts success");
                         lsn.onSuccess(receipts);
                     } catch (IOException e) {
                         lsn.onFailure(0, e.getLocalizedMessage());
@@ -273,6 +273,57 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
                 debug(statusCode, headers, responseString, e);
             }
         });
+    }
+
+    @Override
+    // POST /stock/receipt
+    public void updateReceipt(WarehouseReceipt receipt, APIManager2Interface.UpdateReceiptLsn lsn){
+        String URL = "/stock/receipt";
+        try {
+            // Convert the WarehouseReceipt object to JSON
+            ObjectMapper mapper = new ObjectMapper();
+            String jsonReceipt = mapper.writeValueAsString(receipt);
+//            System.out.println("The receipt to be updated: " + jsonReceipt);
+
+            StringEntity entity = new StringEntity(jsonReceipt);
+            getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
+            getClient().post(this.getContext(), this.getBaseURL() + URL, entity, "application/json", new TextHttpResponseHandler() {
+                @Override
+                public void onStart() {
+                    lsn.onStart();
+                }
+
+                @Override
+                public void onSuccess(int statusCode, Header[] headers, String responseString) {
+                    debug(statusCode, headers, responseString);
+                    Log.d("Tree", "updateReceipt" + responseString);
+                    try {
+                        if (statusCode != 200) {
+                            TsmXExceptionTinyDto xEx = mapper.readValue(responseString, TsmXExceptionTinyDto.class);
+                            lsn.onFailure(statusCode, xEx.getMessage());
+                            return;
+                        }
+                        Log.d("Tree", "updateReceipt success");
+                        lsn.onSuccess();
+                    } catch (IOException e) {
+                        lsn.onFailure(0, e.getLocalizedMessage());
+                        e.printStackTrace();
+                    }
+                }
+
+                @Override
+                public void onFailure(int statusCode, Header[] headers, String responseString, Throwable e) {
+                    debug(statusCode, headers, responseString, e);
+                    lsn.onFailure(statusCode, e.getLocalizedMessage());
+                    System.out.println(responseString);
+                }
+            });
+
+        } catch (Exception e) {
+            lsn.onFailure(0, e.getLocalizedMessage());
+            e.printStackTrace();
+        }
+
     }
 
     @Override
@@ -403,6 +454,57 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
                 debug(statusCode, headers, responseString, e);
             }
         });
+    }
+
+    @Override
+    // POST /stock/shipment
+    public void updateShipment(WarehouseShipment shipment, APIManager2Interface.UpdateShipmentLsn lsn){
+        String URL = "/stock/shipment";
+        System.out.println("shipment to be updated: " +shipment.toString());
+        try {
+            // Convert the WarehouseShipment object to JSON
+            ObjectMapper mapper = new ObjectMapper();
+            String jsonShipment = mapper.writeValueAsString(shipment);
+
+            StringEntity entity = new StringEntity(jsonShipment);
+            getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
+            getClient().post(this.getContext(), this.getBaseURL() + URL, entity, "application/json", new TextHttpResponseHandler() {
+                @Override
+                public void onStart() {
+                    lsn.onStart();
+                }
+
+                @Override
+                public void onSuccess(int statusCode, Header[] headers, String responseString) {
+                    debug(statusCode, headers, responseString);
+                    Log.d("Tree", "updateShipment" + responseString);
+                    try {
+                        if (statusCode != 200) {
+                            TsmXExceptionTinyDto xEx = mapper.readValue(responseString, TsmXExceptionTinyDto.class);
+                            lsn.onFailure(statusCode, xEx.getMessage());
+                            return;
+                        }
+                        Log.d("Tree", "updateShipment success");
+                        lsn.onSuccess();
+                    } catch (IOException e) {
+                        lsn.onFailure(0, e.getLocalizedMessage());
+                        e.printStackTrace();
+                    }
+                }
+
+                @Override
+                public void onFailure(int statusCode, Header[] headers, String responseString, Throwable e) {
+                    debug(statusCode, headers, responseString, e);
+                    lsn.onFailure(statusCode, e.getLocalizedMessage());
+                    System.out.println(responseString);
+                }
+            });
+
+        } catch (Exception e) {
+            lsn.onFailure(0, e.getLocalizedMessage());
+            e.printStackTrace();
+        }
+
     }
 
     @Override
@@ -570,6 +672,56 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     }
 
     @Override
+    // POST /stock/movement
+    public void updateMovement(WarehouseMovement movement, APIManager2Interface.UpdateMovementLsn lsn){
+        String URL = "/stock/movement";
+        try {
+            // Convert the WarehouseShipment object to JSON
+            ObjectMapper mapper = new ObjectMapper();
+            String jsonMovement = mapper.writeValueAsString(movement);
+
+            StringEntity entity = new StringEntity(jsonMovement);
+            getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
+            getClient().post(this.getContext(), this.getBaseURL() + URL, entity, "application/json", new TextHttpResponseHandler() {
+                @Override
+                public void onStart() {
+                    lsn.onStart();
+                }
+
+                @Override
+                public void onSuccess(int statusCode, Header[] headers, String responseString) {
+                    debug(statusCode, headers, responseString);
+                    Log.d("Tree", "updateMovement" + responseString);
+                    try {
+                        if (statusCode != 200) {
+                            TsmXExceptionTinyDto xEx = mapper.readValue(responseString, TsmXExceptionTinyDto.class);
+                            lsn.onFailure(statusCode, xEx.getMessage());
+                            return;
+                        }
+                        Log.d("Tree", "updateMovement success");
+                        lsn.onSuccess();
+                    } catch (IOException e) {
+                        lsn.onFailure(0, e.getLocalizedMessage());
+                        e.printStackTrace();
+                    }
+                }
+
+                @Override
+                public void onFailure(int statusCode, Header[] headers, String responseString, Throwable e) {
+                    debug(statusCode, headers, responseString, e);
+                    lsn.onFailure(statusCode, e.getLocalizedMessage());
+                    System.out.println(responseString);
+                }
+            });
+
+        } catch (Exception e) {
+            lsn.onFailure(0, e.getLocalizedMessage());
+            e.printStackTrace();
+        }
+
+    }
+
+    @Override
     // PUT /stock/movement/{reference}/complete
     public void completeMovement(String reference, APIManager2Interface.CompleteMovementLsn lsn) {
         getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
@@ -734,6 +886,54 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
                 debug(statusCode, headers, responseString, e);
             }
         });
+    }
+
+    @Override
+    // POST /stock/stocktake
+    public void updateStockTake(WarehouseStockTake stockTake, APIManager2Interface.UpdateStockTakeLsn lsn){
+        String URL = "/stock/stocktake";
+        try {
+            // Convert the WarehouseShipment object to JSON
+            ObjectMapper mapper = new ObjectMapper();
+            String jsonStocktake = mapper.writeValueAsString(stockTake);
+
+            StringEntity entity = new StringEntity(jsonStocktake);
+            getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
+            getClient().post(this.getContext(), this.getBaseURL() + URL, entity, "application/json", new TextHttpResponseHandler() {
+                @Override
+                public void onStart() {
+                    lsn.onStart();
+                }
+
+                @Override
+                public void onSuccess(int statusCode, Header[] headers, String responseString) {
+                    debug(statusCode, headers, responseString);
+                    Log.d("Tree", "updateStockTake" + responseString);
+                    try {
+                        if (statusCode != 200) {
+                            TsmXExceptionTinyDto xEx = mapper.readValue(responseString, TsmXExceptionTinyDto.class);
+                            lsn.onFailure(statusCode, xEx.getMessage());
+                            return;
+                        }
+                        Log.d("Tree", "updateStockTake success");
+                        lsn.onSuccess();
+                    } catch (IOException e) {
+                        lsn.onFailure(0, e.getLocalizedMessage());
+                        e.printStackTrace();
+                    }
+                }
+
+                @Override
+                public void onFailure(int statusCode, Header[] headers, String responseString, Throwable e) {
+                    debug(statusCode, headers, responseString, e);
+                    lsn.onFailure(statusCode, e.getLocalizedMessage());
+                }
+            });
+
+        } catch (Exception e) {
+            lsn.onFailure(0, e.getLocalizedMessage());
+            e.printStackTrace();
+        }
     }
 
     @Override

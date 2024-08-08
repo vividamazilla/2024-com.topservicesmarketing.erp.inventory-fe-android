@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -31,17 +30,10 @@ import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentMovementDetailBinding;
 import com.aimserve.erp.inventory.lib.APIManager2Impl;
 import com.aimserve.erp.inventory.lib.APIManager2Interface;
-import com.aimserve.erp.inventory.lib.APIManagerImpl;
-import com.aimserve.erp.inventory.lib.APIManagerInterface;
-import com.aimserve.erp.inventory.model.LocatorLine;
-import com.aimserve.erp.inventory.model.Movement;
-import com.aimserve.erp.inventory.model.MovementLine;
-import com.aimserve.erp.inventory.model.ProductLine;
 import com.aimserve.erp.inventory.model.WarehouseLocator;
 import com.aimserve.erp.inventory.model.WarehouseMovement;
 import com.aimserve.erp.inventory.model.WarehouseMovementLine;
 import com.aimserve.erp.inventory.model.WarehouseProduct;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -357,7 +349,7 @@ public class MovementDetailFragment extends Fragment {
         }
         HashMap<String, Integer> out = new HashMap<>();
         for (WarehouseMovementLine line: mMovementOutLines) {
-            String pid = line.getProduct().getId().toString();
+              String pid = line.getProduct().getId().toString();
             out.put(pid, out.containsKey(pid) ? out.get(pid) + line.getQuantity() : line.getQuantity());
         }
         HashMap<String, Integer> in = new HashMap<>();
@@ -404,34 +396,30 @@ public class MovementDetailFragment extends Fragment {
         });
     }
 
-//    public void submitDateset() {
-//        if (!checkDataset()) {
-//            return;
-//        }
-//        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
-//        try {
-//            api.postMovement(mMovement, new APIManagerInterface.PostMovementLsn() {
-//                @Override
-//                public void onStart() {
-//                    ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
-//                }
-//                @Override
-//                public void onSuccess() {
-//                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
-//                    completeDateset();
-//                }
-//                @Override
-//                public void onFailure(int statusCode, String msg) {
-//                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
-//                    ((MainActivity)getActivity()).toggleDialog(msg, false);
-//                }
-//            });
-//        } catch (JsonProcessingException e) {
-//            e.printStackTrace();
-//            ((MainActivity)getActivity()).toggleDialog("Exception", false);
-//            Toast.makeText(getActivity(), "Exception", Toast.LENGTH_LONG).show();
-//        }
-//    }
+    public void submitDataset() {
+        if (!checkDataset()) {
+            return;
+        }
+
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+        api.updateMovement(mMovement, new APIManager2Interface.UpdateMovementLsn() {
+            @Override
+            public void onStart() {
+                ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
+            }
+            @Override
+            public void onSuccess() {
+                ((MainActivity)getActivity()).toggleProgress(View.GONE);
+                completeDataset();
+            }
+            @Override
+            public void onFailure(int statusCode, String msg) {
+                ((MainActivity)getActivity()).toggleProgress(View.GONE);
+                ((MainActivity)getActivity()).toggleDialog(msg, false);
+            }
+        });
+
+    }
 
     public void toggleEdit(WarehouseMovementLine line) {
 //        dialogEditLocatorId = line.getLocator().getId(); // error, have to consider 移出 and 移入, store in two objects: locator and locatorTo, one can be null

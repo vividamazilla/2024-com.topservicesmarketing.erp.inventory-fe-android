@@ -2,6 +2,8 @@ package com.aimserve.erp.inventory.model;
 
 import java.sql.Date;
 import java.text.SimpleDateFormat;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class WarehouseStockTake {
 
@@ -15,6 +17,7 @@ public class WarehouseStockTake {
     private Integer complete;
     private String altText;
     private Integer user;
+    private List<WarehouseStockTakeLine> lines;
     private Integer active;
     private Long made;
     private Long revised;
@@ -32,6 +35,7 @@ public class WarehouseStockTake {
                               Integer complete,
                               String altText,
                               Integer user,
+                              List<WarehouseStockTakeLine> lines,
                               Integer active,
                               Long made,
                               Long revised,
@@ -46,6 +50,7 @@ public class WarehouseStockTake {
         this.complete = complete;
         this.altText = altText;
         this.user = user;
+        this.lines = lines;
         this.active = active;
         this.made = made;
         this.revised = revised;
@@ -132,6 +137,14 @@ public class WarehouseStockTake {
         this.user = user;
     }
 
+    public List<WarehouseStockTakeLine> getLines() {
+        return lines;
+    }
+
+    public void setLines(List<WarehouseStockTakeLine> lines) {
+        this.lines = lines;
+    }
+
     public Integer getActive() {
         return active;
     }
@@ -175,6 +188,7 @@ public class WarehouseStockTake {
                 + "\"lineCount\": " + lineCount + ", "
                 + "\"warehouse\": " + (warehouse != null ? warehouse.toString() : "null") + ", "
                 + "\"warehouse_Name\": \"" + warehouse_Name + "\", "
+                + "\"lines\": \"" + (lines != null ? lines.stream().map(Object::toString).collect(Collectors.joining(", ", "[", "]")) : "null") + ", "
                 + "\"complete\": " + complete + ", "
                 + "\"altText\": \"" + altText + "\", "
                 + "\"user\": " + user + ", "

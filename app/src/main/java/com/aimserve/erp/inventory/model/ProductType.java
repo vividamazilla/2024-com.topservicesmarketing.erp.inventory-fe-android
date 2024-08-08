@@ -83,4 +83,17 @@ public class ProductType {
     public void setPurged(Long purged) {
         this.purged = purged;
     }
+
+    @Override
+    public String toString() {
+        return "{" +
+                "\"id\": " + id + "," +
+                "\"reference\": \"" + (reference != null ? reference : "") + "\"," +
+                "\"name\": \"" + (name != null ? name : "") + "\"," +
+                "\"active\": " + active + "," +
+                "\"made\": " + (made != null ? made : "null") + "," +
+                "\"revised\": " + (revised != null ? revised : "null") + "," +
+                "\"purged\": " + (purged != null ? purged : "null") +
+                "}";
+    }
 }

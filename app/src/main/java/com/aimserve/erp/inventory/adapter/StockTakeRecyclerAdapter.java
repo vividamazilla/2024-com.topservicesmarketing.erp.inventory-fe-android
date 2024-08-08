@@ -1,7 +1,6 @@
 package com.aimserve.erp.inventory.adapter;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.view.KeyEvent;
@@ -17,9 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.aimserve.erp.inventory.R;
 import com.aimserve.erp.inventory.constants.KeyConstants;
-import com.aimserve.erp.inventory.model.StockTake;
 import com.aimserve.erp.inventory.model.WarehouseStockTake;
-import com.aimserve.erp.inventory.ui.ReceiptDetailFragment;
 import com.aimserve.erp.inventory.ui.StockTakeDetailFragment;
 
 import java.util.List;

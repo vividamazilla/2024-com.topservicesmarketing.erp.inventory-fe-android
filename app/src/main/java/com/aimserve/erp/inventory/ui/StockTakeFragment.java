@@ -3,7 +3,6 @@ package com.aimserve.erp.inventory.ui;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.icu.util.Calendar;
 import android.os.Bundle;
 import android.text.Editable;
@@ -37,10 +36,6 @@ import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentStocktakeBinding;
 import com.aimserve.erp.inventory.lib.APIManager2Impl;
 import com.aimserve.erp.inventory.lib.APIManager2Interface;
-import com.aimserve.erp.inventory.lib.APIManagerImpl;
-import com.aimserve.erp.inventory.lib.APIManagerInterface;
-import com.aimserve.erp.inventory.model.Movement;
-import com.aimserve.erp.inventory.model.StockTake;
 import com.aimserve.erp.inventory.model.WarehouseStockTake;
 
 import java.time.LocalDateTime;
@@ -185,11 +180,11 @@ public class StockTakeFragment extends Fragment {
 
     public void getDataset(WarehouseStockTake stockTake) {
         APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
-//        String filterDocIdStr = filterDocId.getText().toString().trim();
-//        String filterVendorStr = filterVendor.getText().toString().trim();
-//        String filterStartDateStr = filterStartDate.getText().toString().trim();
-//        String filterEndDateStr = filterEndDate.getText().toString().trim();
-        api.postStockTakes("", "", "1", "0", "", "", new APIManager2Interface.PostStockTakesLsn() {
+        String filterDocumentNumberStr = filterDocumentNumber.getText().toString().trim();
+        String filterWarehouseNameStr = filterWarehouseName.getText().toString().trim();
+        String filterDateFromStr = filterDateFrom.getText().toString().trim();
+        String filterDateToStr = filterDateTo.getText().toString().trim();
+        api.postStockTakes(filterDateFromStr, filterDateToStr, "1", "0", filterDocumentNumberStr, filterWarehouseNameStr, new APIManager2Interface.PostStockTakesLsn() {
             @Override
             public void onStart() {
                 ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
@@ -198,7 +193,6 @@ public class StockTakeFragment extends Fragment {
             public void onSuccess(List<WarehouseStockTake> stockTakes) {
                 ((MainActivity)getActivity()).toggleProgress(View.GONE);
                 mStockTakes.clear();
-                System.out.println(stockTakes);
                 mStockTakes.addAll(stockTakes);
                 mAdapter.notifyDataSetChanged();
                 if (stockTake != null) {

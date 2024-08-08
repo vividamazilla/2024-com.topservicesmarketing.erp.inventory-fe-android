@@ -3,9 +3,6 @@ package com.aimserve.erp.inventory.ui;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -31,19 +28,10 @@ import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentShipmentDetailBinding;
 import com.aimserve.erp.inventory.lib.APIManager2Impl;
 import com.aimserve.erp.inventory.lib.APIManager2Interface;
-import com.aimserve.erp.inventory.lib.APIManagerImpl;
-import com.aimserve.erp.inventory.lib.APIManagerInterface;
-import com.aimserve.erp.inventory.model.LocatorLine;
-import com.aimserve.erp.inventory.model.ProductLine;
-import com.aimserve.erp.inventory.model.ReceiptLine;
-import com.aimserve.erp.inventory.model.Shipment;
-import com.aimserve.erp.inventory.model.ShipmentLine;
 import com.aimserve.erp.inventory.model.WarehouseLocator;
 import com.aimserve.erp.inventory.model.WarehouseProduct;
-import com.aimserve.erp.inventory.model.WarehouseReceiptLine;
 import com.aimserve.erp.inventory.model.WarehouseShipment;
 import com.aimserve.erp.inventory.model.WarehouseShipmentLine;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -255,33 +243,32 @@ public class ShipmentDetailFragment extends Fragment {
         });
     }
 
-//    public void submitDateset() {
-//        APIManagerImpl api = ((MainActivity)getActivity()).getAPIManager();
-//        try {
-//            mShipment.setLines(mShipmentLines);
-//            api.postShipment(mShipment, new APIManagerInterface.PostShipmentLsn() {
-//                @Override
-//                public void onStart() {
-//                    ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
-//                }
-//                @Override
-//                public void onSuccess() {
-//                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
-////                    ((MainActivity)getActivity()).toggleDialog("完成", true);
-//                    completeDateset();
-//                }
-//                @Override
-//                public void onFailure(int statusCode, String msg) {
-//                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
-//                    ((MainActivity)getActivity()).toggleDialog(msg, false);
-//                }
-//            });
-//        } catch (JsonProcessingException e) {
-//            e.printStackTrace();
-//            ((MainActivity)getActivity()).toggleDialog("Exception", false);
-//            Toast.makeText(getActivity(), "Exception", Toast.LENGTH_LONG).show();
-//        }
-//    }
+    public void submitDataset() {
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+        for(WarehouseShipmentLine l : mShipmentLines){
+            l.setShipment(mShipmentId);
+        }
+        mShipment.setLines(mShipmentLines);
+        mShipment.setLineCount(mShipmentLines.size());
+        api.updateShipment(mShipment, new APIManager2Interface.UpdateShipmentLsn() {
+            @Override
+            public void onStart() {
+                ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
+            }
+            @Override
+            public void onSuccess() {
+                ((MainActivity)getActivity()).toggleProgress(View.GONE);
+//                    ((MainActivity)getActivity()).toggleDialog("完成", true);
+                completeDataset();
+            }
+            @Override
+            public void onFailure(int statusCode, String msg) {
+                ((MainActivity)getActivity()).toggleProgress(View.GONE);
+                ((MainActivity)getActivity()).toggleDialog(msg, false);
+            }
+        });
+
+    }
 
     public void toggleEdit(WarehouseShipmentLine line, boolean isAdd) {
         locatorId = line.getLocator().getId();

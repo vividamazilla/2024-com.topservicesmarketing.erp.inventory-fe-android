@@ -1,13 +1,11 @@
 package com.aimserve.erp.inventory;
 
 import static android.view.KeyEvent.ACTION_UP;
-import static android.view.KeyEvent.FLAG_LONG_PRESS;
 
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -21,10 +19,6 @@ import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.ActivityMainBinding;
 import com.aimserve.erp.inventory.lib.APIManager2Impl;
 import com.aimserve.erp.inventory.lib.APIManager2Interface;
-import com.aimserve.erp.inventory.lib.APIManagerImpl;
-import com.aimserve.erp.inventory.lib.APIManagerInterface;
-import com.aimserve.erp.inventory.model.LocatorLine;
-import com.aimserve.erp.inventory.model.ProductLine;
 import com.aimserve.erp.inventory.model.WarehouseLocator;
 import com.aimserve.erp.inventory.model.WarehouseProduct;
 import com.aimserve.erp.inventory.ui.HomeFragment;
@@ -172,16 +166,16 @@ public class MainActivity extends AppCompatActivity {
         if (id == R.id.action_complete) {
             // To be done: replaced by complete?
             if (currentFragment instanceof ReceiptDetailFragment) {
-                ((ReceiptDetailFragment)currentFragment).completeDataset();
+                ((ReceiptDetailFragment)currentFragment).submitDataset();
             }
             if (currentFragment instanceof ShipmentDetailFragment) {
-                ((ShipmentDetailFragment)currentFragment).completeDataset();
+                ((ShipmentDetailFragment)currentFragment).submitDataset();
             }
             if (currentFragment instanceof MovementDetailFragment) {
-                ((MovementDetailFragment)currentFragment).completeDataset();
+                ((MovementDetailFragment)currentFragment).submitDataset();
             }
             if (currentFragment instanceof StockTakeDetailFragment) {
-                ((StockTakeDetailFragment)currentFragment).completeDataset();
+                ((StockTakeDetailFragment)currentFragment).submitDataset();
             }
             return true;
         }

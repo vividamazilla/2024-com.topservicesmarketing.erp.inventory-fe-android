@@ -3,9 +3,6 @@ package com.aimserve.erp.inventory.ui;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,7 +16,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -32,18 +28,10 @@ import com.aimserve.erp.inventory.constants.KeyConstants;
 import com.aimserve.erp.inventory.databinding.FragmentReceiptDetailBinding;
 import com.aimserve.erp.inventory.lib.APIManager2Impl;
 import com.aimserve.erp.inventory.lib.APIManager2Interface;
-import com.aimserve.erp.inventory.lib.APIManagerImpl;
-import com.aimserve.erp.inventory.lib.APIManagerInterface;
-import com.aimserve.erp.inventory.model.LocatorLine;
-import com.aimserve.erp.inventory.model.ProductLine;
-import com.aimserve.erp.inventory.model.Receipt;
-import com.aimserve.erp.inventory.model.ReceiptLine;
-import com.aimserve.erp.inventory.model.StockTake;
 import com.aimserve.erp.inventory.model.WarehouseLocator;
 import com.aimserve.erp.inventory.model.WarehouseProduct;
 import com.aimserve.erp.inventory.model.WarehouseReceipt;
 import com.aimserve.erp.inventory.model.WarehouseReceiptLine;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -255,32 +243,30 @@ public class ReceiptDetailFragment extends Fragment {
         });
     }
 
-//    public void submitDataset() {
-//        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
-//        try {
-//            mReceipt.setLines(mReceiptLines);
-//            api.postReceipt(mReceipt, new APIManagerInterface.PostReceiptLsn() {
-//                @Override
-//                public void onStart() {
-//                    ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
-//                }
-//                @Override
-//                public void onSuccess() {
-//                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
-//                    completeDateset();
-//                }
-//                @Override
-//                public void onFailure(int statusCode, String msg) {
-//                    ((MainActivity)getActivity()).toggleProgress(View.GONE);
-//                    ((MainActivity)getActivity()).toggleDialog(msg, false);
-//                }
-//            });
-//        } catch (JsonProcessingException e) {
-//            e.printStackTrace();
-//            ((MainActivity)getActivity()).toggleDialog("Exception", false);
-//            Toast.makeText(getActivity(), "Exception", Toast.LENGTH_LONG).show();
-//        }
-//    }
+    public void submitDataset() {
+        APIManager2Impl api = ((MainActivity)getActivity()).getAPIManager();
+        for (WarehouseReceiptLine l: mReceiptLines){
+            l.setReceipt(mReceipt.getId());
+        }
+        mReceipt.setLines(mReceiptLines);
+        mReceipt.setLineCount(mReceiptLines.size());
+        api.updateReceipt(mReceipt, new APIManager2Interface.UpdateReceiptLsn() {
+            @Override
+            public void onStart() {
+                ((MainActivity)getActivity()).toggleProgress(View.VISIBLE);
+            }
+            @Override
+            public void onSuccess() {
+                ((MainActivity)getActivity()).toggleProgress(View.GONE);
+                completeDataset();
+            }
+            @Override
+            public void onFailure(int statusCode, String msg) {
+                ((MainActivity)getActivity()).toggleProgress(View.GONE);
+                ((MainActivity)getActivity()).toggleDialog(msg, false);
+            }
+        });
+    }
 
     public void toggleEdit(WarehouseReceiptLine line, boolean isAdd) {
         locatorId = line.getLocator().getId();
