@@ -167,7 +167,6 @@ public class ShipmentDetailFragment extends Fragment {
 //                mLocators.put(locator.getLocatorvalue(), locator);
 //                mLocators.put(locator.getLocatorid().toString(), locator);
                 mLocators.put(locator.getNumber(), locator);
-                System.out.println(mLocators);
             }
         } catch (IOException e) {
             ((MainActivity)getActivity()).toggleDialog(e.getLocalizedMessage(), false);

@@ -283,8 +283,6 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
             // Convert the WarehouseReceipt object to JSON
             ObjectMapper mapper = new ObjectMapper();
             String jsonReceipt = mapper.writeValueAsString(receipt);
-//            System.out.println("The receipt to be updated: " + jsonReceipt);
-
             StringEntity entity = new StringEntity(jsonReceipt);
             getClient().addHeader("Authorization", "Bearer " + sharedPreferences.getString(AppConstants.APP_SHAREDPREF_ACCESS_TOKEN, ""));
             getClient().post(this.getContext(), this.getBaseURL() + URL, entity, "application/json", new TextHttpResponseHandler() {
@@ -315,7 +313,6 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
                 public void onFailure(int statusCode, Header[] headers, String responseString, Throwable e) {
                     debug(statusCode, headers, responseString, e);
                     lsn.onFailure(statusCode, e.getLocalizedMessage());
-                    System.out.println(responseString);
                 }
             });
 
@@ -460,7 +457,6 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
     // POST /stock/shipment
     public void updateShipment(WarehouseShipment shipment, APIManager2Interface.UpdateShipmentLsn lsn){
         String URL = "/stock/shipment";
-        System.out.println("shipment to be updated: " +shipment.toString());
         try {
             // Convert the WarehouseShipment object to JSON
             ObjectMapper mapper = new ObjectMapper();
@@ -496,7 +492,6 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
                 public void onFailure(int statusCode, Header[] headers, String responseString, Throwable e) {
                     debug(statusCode, headers, responseString, e);
                     lsn.onFailure(statusCode, e.getLocalizedMessage());
-                    System.out.println(responseString);
                 }
             });
 
@@ -710,7 +705,6 @@ public class APIManager2Impl extends APIManagerBaseImpl implements APIManager2In
                 public void onFailure(int statusCode, Header[] headers, String responseString, Throwable e) {
                     debug(statusCode, headers, responseString, e);
                     lsn.onFailure(statusCode, e.getLocalizedMessage());
-                    System.out.println(responseString);
                 }
             });
 
