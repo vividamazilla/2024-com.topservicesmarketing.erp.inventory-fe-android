@@ -36,10 +36,12 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class ReceiptDetailFragment extends Fragment {
 
@@ -294,7 +296,7 @@ public class ReceiptDetailFragment extends Fragment {
             if(keyCode == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP){
                 if (isAdd) {
                     for (WarehouseReceiptLine l: mReceiptLines) {
-                        if (l.getLocator().getId().intValue() == line.getLocator().getId().intValue()
+                        if (l.getLocator().getNumber().equalsIgnoreCase(locatorNumber)
                                 && l.getProduct().getId().intValue() == line.getProduct().getId().intValue()) {
                             if (l != line) ((MainActivity)getActivity()).toggleDialog("目標位置已有該產品，無法新建", false);
                             return true;
@@ -342,8 +344,8 @@ public class ReceiptDetailFragment extends Fragment {
 
                 if (isAdd) {
                     for (WarehouseReceiptLine l: mReceiptLines) {
-                        if (Integer.parseInt(l.getLocator().getNumber()) == Integer.parseInt(locatorValue.getText().toString())
-                            && l.getProduct().getId().intValue() == line.getProduct().getId().intValue()) {
+                        if (l.getLocator().getNumber().equalsIgnoreCase(locatorNumber)
+                                && l.getProduct().getId().intValue() == line.getProduct().getId().intValue()) {
                             if (l != line) ((MainActivity)getActivity()).toggleDialog("目標位置已有該產品，無法新建", false);
                             return;
                         }
@@ -393,6 +395,7 @@ public class ReceiptDetailFragment extends Fragment {
                 ((MainActivity)getActivity()).toggleDialog("找不到該位置數據", false);
                 return;
             }
+
             qtyTxt = qty.getText().toString();
             line.setQuantityScanned(Integer.parseInt(qtyTxt));
             mAdapter.notifyDataSetChanged();
@@ -404,7 +407,8 @@ public class ReceiptDetailFragment extends Fragment {
             newLine.setLocator(mLocators.get(locatorNumber));
             newLine.setReceipt(line.getReceipt());
             newLine.setQuantityScanned(0);
-            newLine.setLineNumber(line.getLineNumber());
+            newLine.setActive(1);
+            newLine.setMade(new Timestamp(System.currentTimeMillis()).getTime());
             toggleEdit(newLine, true);
         });
         alertDialog = ud.show();

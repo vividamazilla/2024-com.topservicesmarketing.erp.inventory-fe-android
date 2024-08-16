@@ -38,6 +38,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -51,7 +52,7 @@ public class MovementDetailFragment extends Fragment {
 //    private Integer mMovementId;
     private String mMovementReference;
     private WarehouseMovement mMovementHeader, mMovement;
-    private List<WarehouseMovementLine> mMovementOutLines, mMovementInLines;
+    private List<WarehouseMovementLine> mMovementOutLines, mMovementInLines, mMovementLines;
     private List<String> mMovementLinesScanned;
     private HashMap<String, WarehouseLocator> mLocators;
     private HashMap<String, WarehouseProduct> mProducts;
@@ -152,6 +153,22 @@ public class MovementDetailFragment extends Fragment {
         if (supressDialog) {
             return;
         }
+        locatorNumber = movementDetailCurrentLocatorValue.getText().toString();
+        if (locatorNumber.length() != 0) {
+            if (mLocators.containsKey(locatorNumber)) {
+                currentLocatorId =  mLocators.get(locatorNumber).getId();
+                supressEdit = true;
+                movementDetailCurrentLocatorValue.setText(mLocators.get(locatorNumber).getNumber());
+                supressEdit = false;
+            }
+        } else {
+            ((MainActivity)getActivity()).toggleDialog("位置輸入錯誤", false);
+            currentLocatorId = 0;
+            locatorNumber = "";
+//                    locatorValue.setText(mLocators.get(line.getLocatorid().toString()).getLocatorvalue());
+            movementDetailCurrentLocatorValue.setText("");
+        }
+
         if (currentLocatorId == 0) {
             ((MainActivity)getActivity()).toggleDialog("請先輸入當前位置", false);
             return;
@@ -211,15 +228,15 @@ public class MovementDetailFragment extends Fragment {
     }
 
     private void processScannedText(EditText et) {
+
         scannedTxt = et.getText().toString().replaceAll("\r", "").replaceAll("\n", "");
         if (scannedTxt.length() != 0) {
             if (mProducts.containsKey(scannedTxt)) {
                 if (stateMoveIn) {
                     boolean has = false;
                     for (WarehouseMovementLine line: mMovementInLines) {
-
                         if (line.getProduct().getBarCode().equalsIgnoreCase(mProducts.get(scannedTxt).getBarCode())
-                                && line.getLocator().getId().intValue() == currentLocatorId.intValue()) {
+                                && line.getLocatorTo().getNumber().equalsIgnoreCase(locatorNumber)) {
                             line.setQuantityIn(line.getQuantityIn()+1);
                             line.setQuantity(line.getQuantityIn());
                             mAdapter.notifyDataSetChanged();
@@ -229,12 +246,17 @@ public class MovementDetailFragment extends Fragment {
                     }
                     if (!has) {
                         WarehouseMovementLine m = new WarehouseMovementLine(mProducts.get(scannedTxt));
+                        m.setProduct_Name(mProducts.get(scannedTxt).getName());
+                        m.setMovement(mMovement.getId());
                         m.setQuantityIn(1);
                         m.setQuantity(m.getQuantityIn());
-                        if (mLocators.containsKey(currentLocatorId.toString())) {
-                            m.setLocator(mLocators.get(currentLocatorId));
+                        if (mLocators.containsKey(locatorNumber)) {
+                            m.setLocatorTo(mLocators.get(locatorNumber));
                         }
+                        m.setActive(1);
+                        m.setMade(new Timestamp(System.currentTimeMillis()).getTime());
                         mMovementInLines.add(m);
+                        mMovementLines.add(m);
                         mAdapter.notifyDataSetChanged();
                         notifyMovementLinesItemChanged();
                     }
@@ -242,9 +264,9 @@ public class MovementDetailFragment extends Fragment {
                     boolean has = false;
                     for (WarehouseMovementLine line: mMovementOutLines) {
                         if (line.getProduct().getBarCode().equalsIgnoreCase(mProducts.get(scannedTxt).getBarCode())
-                                && line.getLocator().getId().intValue() == currentLocatorId.intValue()) {
+                                && line.getLocator().getNumber().equalsIgnoreCase(locatorNumber)) {
                             line.setQuantityOut(line.getQuantityOut()+1);
-                            line.setQuantity(line.getQuantity());
+                            line.setQuantity(line.getQuantityOut());
                             mAdapter.notifyDataSetChanged();
                             notifyMovementLinesItemChanged();
                             has = true;
@@ -252,12 +274,17 @@ public class MovementDetailFragment extends Fragment {
                     }
                     if (!has) {
                         WarehouseMovementLine m = new WarehouseMovementLine(mProducts.get(scannedTxt));
+                        m.setProduct_Name(mProducts.get(scannedTxt).getName());
+                        m.setMovement(mMovement.getId());
                         m.setQuantityOut(1);
                         m.setQuantity(m.getQuantityOut());
-                        if (mLocators.containsKey(currentLocatorId.toString())){
-                            m.setLocator(mLocators.get(currentLocatorId.toString()));
+                        if (mLocators.containsKey(locatorNumber)){
+                            m.setLocator(mLocators.get(locatorNumber));
                         }
+                        m.setActive(1);
+                        m.setMade(new Timestamp(System.currentTimeMillis()).getTime());
                         mMovementOutLines.add(m);
+                        mMovementLines.add(m);
                         mAdapter.notifyDataSetChanged();
                         notifyMovementLinesItemChanged();
                     }
@@ -271,6 +298,7 @@ public class MovementDetailFragment extends Fragment {
     private void initDataset() {
         mMovementOutLines = new ArrayList<>();
         mMovementInLines = new ArrayList<>();
+        mMovementLines = new ArrayList<>();
         mMovementLinesScanned = new ArrayList<>();
         mLocators = new HashMap<>();
         SharedPreferences sharedPreferences = getActivity().getSharedPreferences(AppConstants.APP_SHAREDPREF, getActivity().MODE_PRIVATE);
@@ -314,6 +342,7 @@ public class MovementDetailFragment extends Fragment {
                 mMovement = movement;
                 mMovementOutLines.addAll(movement.getOutLines());
                 mMovementInLines.addAll(movement.getInLines());
+                mMovementLines.addAll(movement.getLines());
                 mAdapter.notifyDataSetChanged();
                 movementDetailCompleted.setText("完成: " + getMovementInLinesItemCount() + "/" + getMovementOutLinesItemCount());
             }
@@ -366,6 +395,7 @@ public class MovementDetailFragment extends Fragment {
         }
         mMovement.setOutLines(mMovementOutLines);
         mMovement.setInLines(mMovementInLines);
+        mMovement.setLines(mMovementLines);
         return true;
     }
 

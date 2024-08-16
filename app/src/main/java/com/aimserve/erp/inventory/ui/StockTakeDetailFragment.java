@@ -38,6 +38,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -79,15 +80,18 @@ public class StockTakeDetailFragment extends Fragment {
         stockTakeDetailDocumentNumber = binding.stockTakeDetailDocId;
         stockTakeDetailCurrentLocatorValue = binding.stockTakeDetailCurrentLocatorValue;
         stockTakeDetailCurrentLocatorValue.setSelectAllOnFocus(true);
-        stockTakeDetailCurrentLocatorValue.setOnKeyListener((view1, keyCode, event) -> {
-            if(keyCode == KeyEvent.KEYCODE_DEL && event.getAction() == KeyEvent.ACTION_DOWN){
-                supressEdit = true;
-                currentLocatorId = 0;
-                stockTakeDetailCurrentLocatorValue.setText("");
-                supressEdit = false;
-            }
-            return false;
-        });
+//        stockTakeDetailCurrentLocatorValue.setOnKeyListener((view1, keyCode, event) -> {
+//            if(keyCode == KeyEvent.KEYCODE_DEL && event.getAction() == KeyEvent.ACTION_DOWN){
+//                supressEdit = true;
+//                currentLocatorId = 0;
+//                stockTakeDetailCurrentLocatorValue.setText("");
+//                supressEdit = false;
+//            }
+//            if (keyCode == KeyEvent.KEYCODE_ENTER){
+//                toggleDialogScan();
+//            }
+//            return false;
+//        });
 //        stockTakeDetailCurrentLocatorValue.addTextChangedListener(new TextWatcher() {
 //            @Override
 //            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
@@ -105,9 +109,9 @@ public class StockTakeDetailFragment extends Fragment {
 ////                        return;
 ////                    }
 //                    if (mLocators.containsKey(locatorIdStr)) {
-//                        currentLocatorId = mLocators.get(locatorIdStr).getLocatorid();
+//                        currentLocatorId = mLocators.get(locatorIdStr).getId();
 //                        supressEdit = true;
-//                        stockTakeDetailCurrentLocatorValue.setText(mLocators.get(locatorIdStr).getLocatorvalue());
+//                        stockTakeDetailCurrentLocatorValue.setText(mLocators.get(locatorIdStr).getNumber());
 //                        supressEdit = false;
 //                        stockTakeDetailCurrentLocatorValue.clearFocus();
 //                        toggleDialogScan();
@@ -146,6 +150,21 @@ public class StockTakeDetailFragment extends Fragment {
         if (supressDialog) {
             return;
         }
+        String locatorNumber = stockTakeDetailCurrentLocatorValue.getText().toString();
+        System.out.println("locatorNumber input: " + locatorNumber);
+        if (!locatorNumber.isEmpty()) {
+            if (mLocators.containsKey(locatorNumber)) {
+                currentLocatorId = mLocators.get(locatorNumber).getId();
+                supressEdit = true;
+                stockTakeDetailCurrentLocatorValue.setText(mLocators.get(locatorNumber).getNumber());
+                supressEdit = false;
+                stockTakeDetailCurrentLocatorValue.clearFocus();
+            }else {
+                ((MainActivity)getActivity()).toggleDialog("位置輸入錯誤", false);
+                currentLocatorId = 0;
+                stockTakeDetailCurrentLocatorValue.setText("");
+            }
+        }
         if (currentLocatorId == 0) {
             ((MainActivity)getActivity()).toggleDialog("請先輸入當前位置", false);
             return;
@@ -157,14 +176,14 @@ public class StockTakeDetailFragment extends Fragment {
         inflated.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         ad.setView(inflated);
         final EditText et = inflated.findViewById(R.id.fragmentDetailDocId);
-        et.setOnKeyListener((view1, keyCode, event) -> {
-            if(keyCode == KeyEvent.KEYCODE_DEL && event.getAction() == KeyEvent.ACTION_DOWN){
-                supressEdit = true;
-                et.setText("");
-                supressEdit = false;
-            }
-            return false;
-        });
+//        et.setOnKeyListener((view1, keyCode, event) -> {
+//            if(keyCode == KeyEvent.KEYCODE_DEL && event.getAction() == KeyEvent.ACTION_DOWN){
+//                supressEdit = true;
+//                et.setText("");
+//                supressEdit = false;
+//            }
+//            return false;
+//        });
         et.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
@@ -179,7 +198,7 @@ public class StockTakeDetailFragment extends Fragment {
                         boolean has = false;
                         for (WarehouseStockTakeLine line: mStockTakeLines) {
                             if (line.getProduct().getBarCode().equalsIgnoreCase(scannedTxt)
-                                    && line.getLocator().getId().intValue() == currentLocatorId.intValue()) {
+                                    && line.getLocator().getNumber().equalsIgnoreCase(locatorNumber)) {
                                 line.setQuantityScanned(line.getQuantityScanned()+1);
                                 mAdapter.notifyDataSetChanged();
                                 notifyStockTakeLinesItemChanged();
@@ -197,7 +216,17 @@ public class StockTakeDetailFragment extends Fragment {
 //                            mStockTakeLines.add(st);
                             // to be added
                             WarehouseStockTakeLine st = new WarehouseStockTakeLine();
+                            WarehouseProduct pd = mProducts.get(scannedTxt);
+                            WarehouseLocator lct = mLocators.get(locatorNumber);
+                            st.setStocktake(mStockTakeId);
+                            st.setProduct(pd);
+                            st.setProduct_Name(pd.getName());
+                            st.setLocator(lct);
                             st.setQuantityScanned(1);
+                            st.setActive(1);
+                            st.setMade(new Timestamp(System.currentTimeMillis()).getTime());
+                            mStockTakeLines.add(st);
+                            mStockTake.setLineCount(mStockTake.getLineCount()+1);
                             mAdapter.notifyDataSetChanged();
                             notifyStockTakeLinesItemChanged();
                         }
