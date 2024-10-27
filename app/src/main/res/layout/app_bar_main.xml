@@ -9,14 +9,16 @@
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:theme="@style/Theme.AimServeInventoryModule.AppBarOverlay">
+        android:theme="@style/Theme.TopServicesMarketingInventoryModule.AppBarOverlay">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="?attr/colorPrimary"
-            app:popupTheme="@style/Theme.AimServeInventoryModule.PopupOverlay" />
+            android:theme="@style/Theme.TopServicesMarketingInventoryModule.AppThemeToolbar"
+            app:titleTextColor="@color/black"
+            app:popupTheme="@style/Theme.TopServicesMarketingInventoryModule.PopupOverlay" />
 
     </com.google.android.material.appbar.AppBarLayout>
 

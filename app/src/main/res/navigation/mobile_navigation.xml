@@ -7,31 +7,31 @@
 
     <fragment
         android:id="@+id/nav_home"
-        android:name="com.aimserve.erp.inventory.ui.HomeFragment"
-        android:label="AimServe ERP"
+        android:name="com.topservicesmarketing.erp.inventory.ui.HomeFragment"
+        android:label="Top Services Marketing ERP"
         tools:layout="@layout/fragment_home" />
 
     <fragment
         android:id="@+id/nav_receipt"
-        android:name="com.aimserve.erp.inventory.ui.ReceiptFragment"
+        android:name="com.topservicesmarketing.erp.inventory.ui.ReceiptFragment"
         android:label="入庫"
         tools:layout="@layout/fragment_receipt" />
 
     <fragment
         android:id="@+id/nav_shipment"
-        android:name="com.aimserve.erp.inventory.ui.ShipmentFragment"
+        android:name="com.topservicesmarketing.erp.inventory.ui.ShipmentFragment"
         android:label="出庫"
         tools:layout="@layout/fragment_shipment" />
 
     <fragment
         android:id="@+id/nav_movement"
-        android:name="com.aimserve.erp.inventory.ui.MovementFragment"
+        android:name="com.topservicesmarketing.erp.inventory.ui.MovementFragment"
         android:label="移倉"
         tools:layout="@layout/fragment_movement" />
 
     <fragment
         android:id="@+id/nav_stocktake"
-        android:name="com.aimserve.erp.inventory.ui.StockTakeFragment"
+        android:name="com.topservicesmarketing.erp.inventory.ui.StockTakeFragment"
         android:label="盤點"
         tools:layout="@layout/fragment_stocktake" />
 

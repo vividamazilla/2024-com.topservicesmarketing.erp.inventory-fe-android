@@ -1,9 +1,9 @@
 <resources>
-    <string name="app_name">AimServeInventoryModule</string>
+    <string name="app_name">TopServicesMarketingInventoryModule</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
     <string name="nav_header_title"></string>
-    <string name="nav_header_subtitle">HONOR US EQUIPMENT</string>
+    <string name="nav_header_subtitle">TOP SERVICES MARKETING</string>
     <string name="nav_header_desc">Navigation header</string>
     <string name="action_settings">Settings</string>
 
